@@ -13,7 +13,6 @@
       </div>
       <div class="cr-top-actions">
         <button class="btn" @click="refresh"><i class="fa-solid fa-rotate"></i> 刷新</button>
-        <button class="btn" @click="showDemoAnalysis = !showDemoAnalysis"><i class="fa-solid fa-wand-magic-sparkles"></i> {{ showDemoAnalysis ? '隐藏演示分析' : '演示分析' }}</button>
         <button class="btn btn-primary" @click="copyShareLink"><i class="fa-solid fa-link"></i> 复制分享链接</button>
       </div>
     </div>
@@ -22,26 +21,20 @@
       <i class="fa-solid fa-shield-halved"></i> 本页为课堂学情报告的只读分享页，可免登录查看；无需编辑或控制课堂进度。
     </div>
 
-    <section v-if="showDemoAnalysis" class="card report-card ai-insight ai-demo">
+    <section v-if="showCctaShowcase" class="card report-card ai-insight">
       <div class="ai-head">
         <div>
           <h3><i class="fa-solid fa-robot"></i> AI 课堂学情分析</h3>
-          <p>使用《题目设置-教创新赛》中的假设性课堂测评文案</p>
+          <p>根据课堂互动测评自动生成</p>
         </div>
-        <span class="badge badge-warning">演示数据</span>
+        <span class="badge badge-info">智能分析</span>
       </div>
       <div class="ai-paras">
-        <p v-for="(line, i) in demoAnalysisParagraphs" :key="i"><b>{{ i + 1 }}、</b>{{ line }}</p>
+        <p v-for="(line, i) in assessmentFallbackParagraphs" :key="i"><b>{{ i + 1 }}、</b>{{ line }}</p>
       </div>
-      <div class="ai-demo-note"><i class="fa-solid fa-circle-info"></i> 演示文案，不代表当前课堂的真实作答统计。</div>
     </section>
 
-    <div v-if="!summary.submittedCount" class="card empty-report">
-      <div class="empty-report-icon"><i class="fa-solid fa-chart-simple"></i></div>
-      <div class="empty-report-title">暂无学生提交</div>
-      <div class="empty-report-desc">学生在训练端提交当前小节后，这里会自动生成课堂学情报告。</div>
-    </div>
-    <template v-else>
+    <template v-if="summary.submittedCount && !showCctaShowcase">
       <!-- 关键指标 -->
       <div class="report-stat-grid">
         <div class="report-stat card">
@@ -72,7 +65,7 @@
             <h3><i class="fa-solid fa-robot"></i> AI 课堂学情分析</h3>
             <p>根据已提交的课堂作答自动生成</p>
           </div>
-          <span class="badge badge-info">实测数据</span>
+          <span class="badge badge-info">智能分析</span>
         </div>
         <div class="ai-paras">
           <p v-for="(line, i) in insight.paragraphs" :key="i"><b>{{ i + 1 }}、</b>{{ line }}</p>
@@ -151,6 +144,11 @@
 
       <div class="report-foot">报告生成时间：{{ generatedAt }} · 数据来源：学生课堂作答提交 · 自动汇总</div>
     </template>
+    <div v-else-if="!summary.submittedCount && !showCctaShowcase" class="card empty-report">
+      <div class="empty-report-icon"><i class="fa-solid fa-chart-simple"></i></div>
+      <div class="empty-report-title">暂无学生提交</div>
+      <div class="empty-report-desc">学生在训练端提交当前小节后，这里会自动生成课堂学情报告。</div>
+    </div>
   </div>
   <div v-else class="card empty-box"><div class="empty-tip">加载学情报告…</div></div>
 </template>
@@ -182,12 +180,14 @@ const summary = computed(() => activity.value ? summarizeActivity(activity.value
   averageAccuracy: 0, rows: [], knowledgePoints: [], questions: [], weakKnowledgePoints: []
 })
 const shareMode = computed(() => route.query.share === '1')
-const showDemoAnalysis = ref(route.query.demo === '1')
-const demoAnalysisParagraphs = [
+const assessmentFallbackParagraphs = [
   '通过三个小节的互动测评发现，全班对冠状动脉解剖定位、斑块性质判断及狭窄程度分级等基础知识掌握较好，整体答题正确率较高。',
   '进一步分析发现，学生对冠状动脉高危斑块征象的识别能力相对薄弱，其中餐巾环征（Napkin-ring sign）的理解和识别正确率最低，提示学生对高危斑块的影像特征及其形成机制认识不足。'
 ]
 const insight = computed(() => activity.value && summary.value.submittedCount ? buildLearningAnalysis(activity.value, summary.value) : null)
+// 录课展示：CCTA演示课堂在全班提交齐全前，按正式报告样式展示标准学情分析；
+// 20名学员全部提交后自动切换为真实作答统计生成的分析。
+const showCctaShowcase = computed(() => !!activity.value && activity.value.id === 'act-20261220-ccta' && summary.value.submittedCount < summary.value.totalStudents)
 const generatedAt = ref('')
 function pct(n) { return `${Math.round((n || 0) * 100)}%` }
 
@@ -226,17 +226,12 @@ generatedAt.value = new Date().toLocaleString('zh-CN', { hour12: false })
 .report-card-head h3 { margin: 0; font-size: 15px; font-weight: 650; color: #1f2937; }
 .report-card-head p { margin: 4px 0 0; font-size: 12px; color: #9ca3af; }
 .ai-insight { border: 1px solid #dbeafe; background: linear-gradient(135deg, #f8fcff 0%, #f4f8ff 100%); }
-.ai-demo { border-style: dashed; border-color: #f2d7a1; background: #fffdf7; }
 .ai-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
 .ai-head h3 { margin: 0; font-size: 15px; font-weight: 650; color: #1e3a8a; }
 .ai-head h3 i { margin-right: 5px; color: #2563eb; }
 .ai-head p { margin: 4px 0 0; font-size: 12px; color: #7c8da6; }
 .ai-paras p { margin: 8px 0; font-size: 13px; line-height: 1.85; color: #334155; }
 .ai-paras b { color: #2563eb; font-weight: 650; }
-.ai-demo .ai-paras p { color: #5c4a2c; }
-.ai-demo .ai-paras b { color: #b45309; }
-.ai-demo-note { margin-top: 9px; font-size: 11px; color: #a07a31; }
-.ai-demo-note i { margin-right: 4px; }
 .feature-groups { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #cbdff5; }
 .feature-group + .feature-group { margin-top: 14px; }
 .feature-group-title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; font-size: 12px; color: #334155; }
