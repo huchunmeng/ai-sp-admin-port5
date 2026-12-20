@@ -50,14 +50,17 @@
             </div>
           </div>
           <div class="ch-card-side">
-            <template v-if="a.status === 'ongoing' && getOpenSection(a) && !isSubmitted(a, getOpenSection(a).id)">
-              <button class="btn btn-primary ch-action" @click="goQuiz(a)"><i class="fa-solid fa-pen-to-square"></i> 进入作答</button>
+            <template v-if="a.status === 'ongoing'">
+              <button v-if="getOpenSection(a) || hasAnySubmission(a)" class="btn btn-primary ch-action" @click="goQuiz(a)">
+                <i class="fa-solid fa-pen-to-square"></i>
+                {{ getOpenSection(a) && !isSubmitted(a, getOpenSection(a).id) ? '进入作答' : '查看作答' }}
+              </button>
+              <button v-if="hasAnySubmission(a)" class="btn ch-action" @click="goResult(a)"><i class="fa-solid fa-clipboard-list"></i> 查看个人结果</button>
+              <div v-if="!getOpenSection(a) && !hasAnySubmission(a)" class="ch-wait"><i class="fa-regular fa-clock"></i> 等待教师开放小节</div>
+              <div v-else-if="!hasAnySubmission(a)" class="ch-wait"><i class="fa-regular fa-clock"></i> 完成当前小节后查看结果</div>
             </template>
             <template v-else-if="hasAnySubmission(a)">
               <button class="btn ch-action" @click="goResult(a)"><i class="fa-solid fa-clipboard-list"></i> 查看个人结果</button>
-            </template>
-            <template v-else-if="a.status === 'ongoing'">
-              <div class="ch-wait"><i class="fa-regular fa-clock"></i> 完成当前小节后查看结果</div>
             </template>
             <template v-else>
               <div class="ch-wait muted">未参与</div>
