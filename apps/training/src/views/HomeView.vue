@@ -72,6 +72,19 @@
         </div>
         <div class="zone-body">
           <div class="quick-entries">
+            <div class="entry-card entry-classroom" @click="goClassroom">
+              <div class="entry-card-top">
+                <div class="entry-icon-wrapper" style="background: #e0f2fe;">
+                  <i class="fa-solid fa-chalkboard-user entry-icon" style="color: #0284c7;"></i>
+                </div>
+                <div class="entry-badge" style="background: #dbeafe; color: #1d4ed8;">课堂教学</div>
+              </div>
+              <div class="entry-info">
+                <div class="entry-title">课堂教学</div>
+                <div class="entry-desc">随堂测评 · 学情反馈</div>
+              </div>
+              <i class="fa-solid fa-chevron-right entry-arrow"></i>
+            </div>
             <div class="entry-card entry-sp" @click="goCaseList">
               <div class="entry-card-top">
                 <div class="entry-icon-wrapper" style="background: #eff6ff;">
@@ -486,6 +499,10 @@ function goExamCenter() {
 
 function goReportWriting() {
   router.push({ name: 'reportWritingTrain' })
+}
+
+function goClassroom() {
+  router.push({ name: 'classroomHome' })
 }
 
 function goLabReport() {

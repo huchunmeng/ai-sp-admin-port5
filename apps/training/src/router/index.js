@@ -62,6 +62,10 @@ const routes = [
       { path: 'lab-report/morphology/:setId', name: 'labMorphQuiz', component: () => import('@/views/lab-report/LabMorphQuiz.vue') },
       { path: 'mooc/:module', name: 'moocModule', component: () => import('@/views/MoocModuleView.vue') },
       { path: 'exam-center', name: 'examCenter', component: () => import('@/views/ExamCenter.vue') },
+      // 课堂教学（随堂测评，教师端在管理端 5002 组织课堂）
+      { path: 'classroom', name: 'classroomHome', component: () => import('@/views/classroom/ClassroomHome.vue') },
+      { path: 'classroom/:id', name: 'classroomQuiz', component: () => import('@/views/classroom/ClassroomQuiz.vue') },
+      { path: 'classroom/:id/result', name: 'classroomResult', component: () => import('@/views/classroom/ClassroomResult.vue') },
     ]
   }
 ]

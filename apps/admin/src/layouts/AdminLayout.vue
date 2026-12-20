@@ -1,5 +1,5 @@
 <template>
-  <div class="app-layout">
+  <div class="app-layout" :class="{ 'is-presenting': isPresentation }">
     <div class="app-body">
       <aside class="app-sidebar" :class="{ collapsed: sidebarCollapsed }">
         <div class="sidebar-head">
@@ -103,7 +103,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAdminStore } from '@/stores/admin'
 import { review, requirement, bottomBar, createDefaultActions, resolveAppUrls, toast } from '@ai-sp/shared'
@@ -111,6 +111,7 @@ import { review, requirement, bottomBar, createDefaultActions, resolveAppUrls, t
 const router = useRouter()
 const route = useRoute()
 const store = useAdminStore()
+const isPresentation = computed(() => route.name === 'classroomPresent')
 
 const SIDEBAR_KEY = 'ai-sp-admin-sidebar-v3'
 
@@ -162,7 +163,8 @@ const ICON_PATHS = {
   idcard: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10.5" r="2"/><path d="M5.8 16a3.6 3.6 0 0 1 6.4 0"/><path d="M14.5 10h4M14.5 14h2.5"/>',
   internship: '<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="M18 8v6M15 11h6"/>',
   examRoom: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
-  imaging: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16"/><path d="M3 9h4M3 15h4M17 9h4M17 15h4"/>'
+  imaging: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16"/><path d="M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  classroom: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/><path d="m8 10 2 2 4-4"/>'
 }
 
 function iconSvg(name) {
@@ -194,6 +196,9 @@ const MENU_CONFIG = [
         { id: 'system-settings', label: '系统设置', route: '/system-settings', icon: 'gear' }
     ]}
   ]},
+  { module: '课堂教学', icon: 'classroom', pages: [
+      { id: 'classroom-activities', label: '影像科课堂教学', route: '/classroom-activities', icon: 'layout' }
+  ]},
   // 以下三项为外部系统入口，点击直接跳转，不在本系统内开页
   { module: '住培管理', icon: 'idcard', system: 'residency' },
   { module: '实习管理', icon: 'internship', system: 'internship' },
@@ -211,7 +216,7 @@ const EXTERNAL_SYSTEMS = {
 
 const menu = ref(MENU_CONFIG.map(m => ({
   ...m,
-  expanded: saved.top.includes(m.module),
+  expanded: saved.top.includes(m.module) || m.module === '课堂教学',
   groups: m.groups ? m.groups.map(g => ({ ...g, expanded: saved.groups.includes(g.module) })) : undefined
 })))
 
@@ -346,4 +351,9 @@ function openTraining() {
 .tab-close { opacity: 0; transition: opacity .15s; }
 .tab-item:hover .tab-close { opacity: 1; }
 .app-content { flex: 1; padding: var(--content-padding); overflow-y: auto; }
+/* 投屏示教：隐藏管理端侧栏/页头/页签，保留整个投影画面给阅片工具和 AI 教学助手 */
+.app-layout.is-presenting .app-sidebar,
+.app-layout.is-presenting .app-header,
+.app-layout.is-presenting .app-tabbar { display: none; }
+.app-layout.is-presenting .app-content { padding: 0; background: #f5f7fb; }
 </style>

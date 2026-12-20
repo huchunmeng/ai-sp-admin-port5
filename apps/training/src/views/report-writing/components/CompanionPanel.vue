@@ -2,7 +2,7 @@
   <aside class="rwb-aside">
     <div class="card rwb-side">
       <div class="rwb-side-head">
-        <i class="fa-solid fa-comments"></i> AI伴学
+        <i class="fa-solid fa-comments"></i> {{ title }}
         <span class="rwb-side-sub">{{ askedCount }} 问</span>
       </div>
 
@@ -20,12 +20,12 @@
       </div>
 
       <div v-if="!messages.length" class="rwb-chat-quick">
-        <button v-for="q in QUICK" :key="q" class="rwb-quick-btn" @click="$emit('ask', q)">{{ q }}</button>
+        <button v-for="q in quickList" :key="q" class="rwb-quick-btn" @click="$emit('ask', q)">{{ q }}</button>
       </div>
 
       <div class="rwb-chat-bar">
         <textarea v-model="draft" class="rwb-chat-input" rows="2" maxlength="200"
-                  placeholder="问点什么…（Enter 发送，Shift+Enter 换行）"
+                  :placeholder="placeholder"
                   @keydown.enter.exact.prevent="submit"></textarea>
         <button class="btn btn-primary btn-sm" :disabled="loading || !draft.trim()" @click="submit">
           <i class="fa-solid fa-paper-plane"></i>
@@ -36,7 +36,7 @@
 </template>
 
 <script setup>
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, ref, watch, computed } from 'vue'
 import { SEGMENT_GUIDE } from '@ai-sp/shared/imaging'
 
 const QUICK = [
@@ -48,7 +48,12 @@ const QUICK = [
 const props = defineProps({
   /** 对话流水 `[{ role:'user'|'ai', text, blocked? }]` */
   messages: { type: Array, default: () => [] },
-  loading: { type: Boolean, default: false }
+  loading: { type: Boolean, default: false },
+  /** 可选外观属性，供其他教学场景复用；默认值保持原「影像报告书写训练」的 AI伴学 不变 */
+  title: { type: String, default: 'AI伴学' },
+  openingText: { type: String, default: '' },
+  quickQuestions: { type: Array, default: null },
+  placeholder: { type: String, default: '问点什么…（Enter 发送，Shift+Enter 换行）' }
 })
 const emit = defineEmits(['ask'])
 
@@ -56,7 +61,8 @@ const draft = ref('')
 const listEl = ref(null)
 const askedCount = ref(0)
 
-const opening = ref(SEGMENT_GUIDE.findings)
+const opening = computed(() => props.openingText || SEGMENT_GUIDE.findings)
+const quickList = computed(() => (Array.isArray(props.quickQuestions) && props.quickQuestions.length) ? props.quickQuestions : QUICK)
 
 watch(() => props.messages.length, async () => {
   await nextTick()

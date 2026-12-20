@@ -158,7 +158,8 @@ const stationRoutes = ['historyTaking', 'physicalExam', 'ancillaryTests', 'diagn
 // 「无壳页」：隐藏全局页头与面包屑，页面自带 TrainingTopBar（与病史采集/体格检查同一套框架）。
 // 影像报告书写：**只有"考试操作页"与训练工作台**无壳（它们自带 TrainingTopBar）；
 // 列表类页面（我的考核任务、训练列表）**保留**全局页头与面包屑。
-const reportWritingStationRoutes = ['reportWritingWorkbench', 'reportWritingExam']
+// 课堂教学答题页与影像报告书写工作台共用无壳布局：页面自带 TrainingTopBar、阅片工具与 AI伴学。
+const reportWritingStationRoutes = ['reportWritingWorkbench', 'reportWritingExam', 'classroomQuiz']
 const chromelessRoutes = [...stationRoutes, ...reportWritingStationRoutes]
 
 const isStationRoute = computed(function() {

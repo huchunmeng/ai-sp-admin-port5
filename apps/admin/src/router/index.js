@@ -32,6 +32,13 @@ const routes = [
       // 影像报告题库（影像报告书写训练 · 管理端承接侧；考核管理本期不做）
       { path: 'imaging-samples', name: 'imagingSamples', component: () => import('@/views/imaging-samples/ImagingSampleList.vue') },
       { path: 'imaging-samples/:id', name: 'imagingSampleEditor', props: true, component: () => import('@/views/imaging-samples/ImagingSampleEditor.vue') },
+      // 课堂教学（随堂测评）——独立于「影像报告书写训练」自主训练
+      { path: 'classroom-activities', name: 'classroomActivities', component: () => import('@/views/classroom/ClassroomListView.vue') },
+      { path: 'classroom-activities/new', name: 'classroomActivityNew', component: () => import('@/views/classroom/ClassroomEditorView.vue') },
+      { path: 'classroom-activities/:id/edit', name: 'classroomActivityEdit', props: true, component: () => import('@/views/classroom/ClassroomEditorView.vue') },
+      { path: 'classroom-activities/:id/monitor', name: 'classroomMonitor', props: true, component: () => import('@/views/classroom/ClassroomMonitorView.vue') },
+      { path: 'classroom-activities/:id/present', name: 'classroomPresent', props: true, component: () => import('@/views/classroom/ClassroomPresentView.vue') },
+      { path: 'classroom-activities/:id/report', name: 'classroomReport', props: true, component: () => import('@/views/classroom/ClassroomReportView.vue') },
 
     ]
   }

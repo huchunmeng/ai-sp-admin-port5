@@ -6,6 +6,7 @@ import path from 'node:path'
 import annoPlugin from '../../scripts/anno-plugin.mjs'
 import stationSchemesPersist from '../../scripts/station-schemes-persist.mjs'
 import createdExamsPersist from '../../scripts/created-exams-persist.mjs'
+import classroomPersist from '../../scripts/classroom-persist.mjs'
 import flowScoreTablesPersist from '../../scripts/flow-score-tables-persist.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -51,6 +52,7 @@ export default defineConfig(({ mode }) => {
       annoPlugin(),
       stationSchemesPersist(),
       createdExamsPersist(),
+      classroomPersist(),
       flowScoreTablesPersist(),
       vue(),
       {
@@ -534,6 +536,7 @@ export default defineConfig(({ mode }) => {
         '@ai-sp/shared/lab': fileURLToPath(new URL('../../packages/shared/data/lab/index.js', import.meta.url)),
         '@ai-sp/shared/imaging-ui': fileURLToPath(new URL('../../packages/shared/imaging-ui/index.js', import.meta.url)),
         '@ai-sp/shared/created-exams': fileURLToPath(new URL('../../packages/shared/data/created-exams.js', import.meta.url)),
+        '@ai-sp/shared/classroom': fileURLToPath(new URL('../../packages/shared/data/classroom.js', import.meta.url)),
         '@ai-sp/shared/physical-exam-engine': fileURLToPath(new URL('../../packages/shared/src/physical-exam-engine.js', import.meta.url)),
         '@ai-sp/shared/test-selection-engine': fileURLToPath(new URL('../../packages/shared/src/test-selection-engine.js', import.meta.url)),
         '@ai-sp/shared/diagnosis-engine': fileURLToPath(new URL('../../packages/shared/src/diagnosis-engine.js', import.meta.url)),
