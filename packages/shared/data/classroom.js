@@ -571,7 +571,7 @@ function buildQuestionSet(prefix) {
   ]
 }
 
-// 冠脉CTA课堂演示内容：围绕蔡老师补充的两例冠脉CTA及钙化积分结果设计
+// 冠脉CTA课堂初版题集：围绕钙化积分结果设计（已被下方教创新赛题集替换，保留备查）
 function buildCctaQuestionSet(prefix) {
   const p = (n) => `${prefix}-q${n}`
   return [
@@ -771,9 +771,9 @@ function buildSeed() {
   const live = makeActivity(liveId, '胸部CT读片 · 课堂教学', 'SEU-001', '胸部CT · 右下肺囊性病变待查', 'ready', ['pending', 'pending', 'pending'], null, null, null, '2026-12-18 09:30', '2026-12-18 09:30')
   const ended = makeActivity(endedId, '胸部CT读片 · 随堂测验（演示数据）', 'SEU-001', '胸部CT · 右下肺囊性病变待查', 'ended', ['closed', 'closed', 'closed'], null, '2026-12-18 08:30', '2026-12-18 09:20', '2026-12-18 08:00', '2026-12-18 09:20')
 
-  // 蔡老师补充的两例冠脉CTA：独立的课堂教学活动，课程内容与两道影像对应
+  // 蔡老师补充的三例冠脉CTA：教创新赛7题对应 CCTA-002；CCTA-001 / CCTA-003 目前只上传影像
   const cctaId = 'act-20261220-ccta'
-  const ccta = makeActivity(cctaId, '冠状动脉CTA读片 · 课堂教学', 'CCTA-003', '冠状动脉CTA · 右冠状动脉钙化', 'ongoing', ['open', 'pending', 'pending'], `${cctaId}-sec1`, '2026-12-20 12:00', null, '2026-12-20 12:00', '2026-12-20 14:00')
+  const ccta = makeActivity(cctaId, '冠状动脉CTA读片 · 课堂教学', 'CCTA-002', '冠状动脉CTA · LAD为主多发钙化', 'ongoing', ['open', 'pending', 'pending'], `${cctaId}-sec1`, '2026-12-20 12:00', null, '2026-12-20 12:00', '2026-12-20 15:15')
   ccta.reportSampleIds = ['CCTA-001', 'CCTA-002', 'CCTA-003']
   ccta.questions = buildCctaCompetitionQuestionSet(cctaId)
   ccta.sections[0].title = '第一小节 · 基础识别'

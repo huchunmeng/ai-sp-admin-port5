@@ -171,8 +171,8 @@
         "CCTA-002",
         "CCTA-003"
       ],
-      "reportSampleId": "CCTA-003",
-      "reportTitle": "冠状动脉CTA · 右冠状动脉钙化",
+      "reportSampleId": "CCTA-002",
+      "reportTitle": "冠状动脉CTA · LAD为主多发钙化",
       "status": "ongoing",
       "submitMode": "section",
       "allowEditSubmitted": false,
@@ -407,7 +407,7 @@
       ],
       "submissions": {},
       "createdAt": "2026-12-20 12:00",
-      "updatedAt": "2026-12-20 14:00",
+      "updatedAt": "2026-12-20 15:15",
       "startedAt": "2026-12-20 12:00",
       "endedAt": null,
       "currentSectionId": "act-20261220-ccta-sec1"
