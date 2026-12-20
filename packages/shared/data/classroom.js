@@ -833,3 +833,27 @@ function buildSeed() {
 export function createClassroomSeed() {
   return JSON.parse(JSON.stringify(buildSeed()))
 }
+
+/**
+ * 演示重来：清空本次课堂提交、权限与进度，并重新开放第一小节。
+ * 保留活动内容、学员、题目、绑定影像和当前影像；供课后再次演示使用。
+ */
+export function restartClassroomForDemo(activity, now = formatDateTime()) {
+  if (!activity) return null
+  const ordered = sortedSections(activity)
+  const first = ordered[0] || null
+  activity.status = first ? 'ongoing' : 'ready'
+  activity.startedAt = first ? now : null
+  activity.endedAt = null
+  activity.currentSectionId = first ? first.id : null
+  activity.updatedAt = now
+  activity.submitMode = 'section'
+  activity.allowEditSubmitted = false
+  activity.submissions = {}
+  ;(activity.sections || []).forEach(sec => {
+    sec.status = first && sec.id === first.id ? 'open' : 'pending'
+    sec.allowEditSubmitted = false
+  })
+  ;(activity.questions || []).forEach(q => { q.allowEditSubmitted = false })
+  return activity
+}
