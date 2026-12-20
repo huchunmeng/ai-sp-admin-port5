@@ -55,14 +55,14 @@
         </section>
         <StudentPickerModal v-if="studentPickerVisible" :selected="activity.students" @close="studentPickerVisible = false" @confirm="onStudentPicked" />
 
-        <!-- 绑定影像报告题目 -->
+        <!-- 影像报告与题目：每个报告下面直接挂它自己的题目 -->
         <section class="card ce-card">
           <div class="ce-card-head">
-            <h3>绑定影像报告题目</h3>
-            <div class="section-add-head">
-              <span class="head-hint">每个影像报告下面独立绑定一套小节与题目；课堂控制 / 投屏示教中可切换当前使用影像。</span>
-              <button class="btn btn-sm" @click="openSamplePicker"><i class="fa-solid fa-plus"></i> 添加影像题目</button>
+            <div>
+              <h3>影像报告与题目</h3>
+              <div class="report-set-hint">每个影像报告下面直接挂一套属于它的题目，不再共用或切换题组。</div>
             </div>
+            <button class="btn btn-sm" @click="openSamplePicker"><i class="fa-solid fa-plus"></i> 添加影像题目</button>
           </div>
           <div v-if="!boundSamples.length" class="bind-empty" @click="openSamplePicker">
             <div class="bind-empty-icon"><i class="fa-solid fa-image"></i></div>
@@ -72,52 +72,51 @@
             </div>
             <span class="btn btn-primary btn-sm">选择题目</span>
           </div>
-          <div v-else class="bound-list">
-            <div class="bound-list-tip"><i class="fa-solid fa-circle-info"></i> 已绑定 {{ boundSamples.length }} 道影像题目；每个报告独立配置题目，标记为「当前展示」的题目将展示在学员端与投屏示教中。</div>
-            <div v-for="s in boundSamples" :key="s.id" class="bound-card" :class="{ current: activity.reportSampleId === s.id }">
-              <div class="bound-cover">
-                <img v-if="sampleThumb(s)" :src="sampleThumb(s)" alt="影像节选">
-                <div v-else class="bound-cover-empty"><i class="fa-solid fa-image"></i><span>暂无预览图</span></div>
-              </div>
-              <div class="bound-main">
-                <div class="bound-title-row">
-                  <div>
-                    <div class="bound-title">{{ s.title }}</div>
-                    <div class="bound-tags">
-                      <span class="badge badge-info">{{ s.id }}</span>
-                      <span class="tag">{{ s.bodyPart }} · {{ s.modality }}</span>
-                      <span class="tag">{{ s.level }}</span>
-                    </div>
-                  </div>
-                  <div class="bound-actions">
-                    <span v-if="activity.reportSampleId === s.id" class="badge badge-success current-tag"><i class="fa-solid fa-circle-check"></i> 当前展示</span>
-                    <button v-else class="btn btn-sm" @click="setCurrentSample(s)">设为当前展示</button>
-                    <button class="btn btn-sm btn-danger" @click="removeBoundSample(s.id)">移除</button>
-                  </div>
-                </div>
-                <div class="bound-meta">
-                  <span class="meta-item"><b>患者信息：</b>{{ s.deidentify?.sex }} · {{ s.deidentify?.ageRange }} · {{ s.deidentify?.dept }}</span>
-                  <span class="meta-item"><b>病史：</b>{{ s.history || '—' }}</span>
-                  <span class="meta-item"><b>影像序列：</b>{{ s.series?.length || 0 }} 个 · {{ (s.series || []).reduce((a, x) => a + (x.frames || 0), 0) }} 帧</span>
-                </div>
-                <details class="gold-details" v-if="s.goldStandard">
-                  <summary>查看该题目的标准报告与参考信息</summary>
-                  <div class="gold-grid">
-                    <div><b>检查方法</b><p>{{ s.goldStandard.technique || '—' }}</p></div>
-                    <div><b>影像所见</b><p>{{ s.goldStandard.findings || '—' }}</p></div>
-                    <div><b>诊断意见</b><p>{{ s.goldStandard.impression || '—' }}</p></div>
-                  </div>
-                </details>
-              </div>
-            </div>
-          </div>
+          <div v-else class="bound-list-tip"><i class="fa-solid fa-circle-info"></i> 已绑定 {{ boundSamples.length }} 个影像报告；每个报告下面显示它自己的小节和题目，「当前展示」只影响学员端与投屏示教展示哪份影像。</div>
         </section>
 
-        <!-- 每个影像报告下面独立绑定一套小节与题目 -->
+        <!-- 每个报告的题目直接挂在同一个报告卡片下面 -->
         <section v-for="g in editorGroups" :key="g.sample.id" class="card ce-card report-question-set">
-          <div class="ce-card-head">
+          <div class="bound-card report-bound-card" :class="{ current: activity.reportSampleId === g.sample.id }">
+            <div class="bound-cover">
+              <img v-if="sampleThumb(g.sample)" :src="sampleThumb(g.sample)" alt="影像节选">
+              <div v-else class="bound-cover-empty"><i class="fa-solid fa-image"></i><span>暂无预览图</span></div>
+            </div>
+            <div class="bound-main">
+              <div class="bound-title-row">
+                <div>
+                  <div class="bound-title">{{ g.sample.title }}</div>
+                  <div class="bound-tags">
+                    <span class="badge badge-info">{{ g.sample.id }}</span>
+                    <span class="tag">{{ g.sample.bodyPart }} · {{ g.sample.modality }}</span>
+                    <span class="tag">{{ g.sample.level }}</span>
+                  </div>
+                </div>
+                <div class="bound-actions">
+                  <span v-if="activity.reportSampleId === g.sample.id" class="badge badge-success current-tag"><i class="fa-solid fa-circle-check"></i> 当前展示</span>
+                  <button v-else class="btn btn-sm" @click="setCurrentSample(g.sample)">设为当前展示</button>
+                  <button class="btn btn-sm btn-danger" @click="removeBoundSample(g.sample.id)">移除</button>
+                </div>
+              </div>
+              <div class="bound-meta">
+                <span class="meta-item"><b>患者信息：</b>{{ g.sample.deidentify?.sex }} · {{ g.sample.deidentify?.ageRange }} · {{ g.sample.deidentify?.dept }}</span>
+                <span class="meta-item"><b>病史：</b>{{ g.sample.history || '—' }}</span>
+                <span class="meta-item"><b>影像序列：</b>{{ g.sample.series?.length || 0 }} 个 · {{ (g.sample.series || []).reduce((a, x) => a + (x.frames || 0), 0) }} 帧</span>
+              </div>
+              <details class="gold-details" v-if="g.sample.goldStandard">
+                <summary>查看该题目的标准报告与参考信息</summary>
+                <div class="gold-grid">
+                  <div><b>检查方法</b><p>{{ g.sample.goldStandard.technique || '—' }}</p></div>
+                  <div><b>影像所见</b><p>{{ g.sample.goldStandard.findings || '—' }}</p></div>
+                  <div><b>诊断意见</b><p>{{ g.sample.goldStandard.impression || '—' }}</p></div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="ce-card-head report-question-head">
             <div>
-              <h3><span class="badge badge-info">{{ g.sample.id }}</span> {{ g.sample.title }} · 小节与题目</h3>
+              <h3>小节与题目</h3>
               <div class="report-set-hint">该报告独立题组 · 共 {{ g.questions.length }} 题 · {{ g.totalScore }} 分<span v-if="activity.reportSampleId === g.sample.id" class="current-set-tag">当前展示报告</span></div>
             </div>
             <div class="section-add-head">
@@ -163,7 +162,7 @@
             </div>
           </div>
         </section>
-        <div v-if="!editorGroups.length" class="card ce-card empty-tip">绑定影像报告题目后，每个报告下面分别配置一套小节与题目。</div>
+        <div v-if="!editorGroups.length" class="card ce-card empty-tip">绑定影像报告题目后，每个报告下面直接配置属于它的题目。</div>
       </main>
 
       <aside class="ce-aside">
@@ -715,6 +714,9 @@ async function saveActivity(publish) {
 .head-hint { font-size: 12px; color: #9ca3af; }
 .report-question-set .ce-card-head { align-items: flex-start; }
 .report-question-set h3 .badge { margin-right: 6px; vertical-align: middle; }
+.report-question-set { display: flex; flex-direction: column; gap: 0; }
+.report-bound-card { margin: 0; }
+.report-question-head { margin-top: 16px; padding-top: 14px; border-top: 1px solid #e8eef6; }
 .report-set-hint { margin-top: 5px; font-size: 12px; color: #9ca3af; }
 .current-set-tag { margin-left: 8px; color: #1677ff; font-weight: 600; }
 .ce-form-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
