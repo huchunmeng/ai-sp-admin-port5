@@ -83,7 +83,7 @@
               <td>{{ a.updatedAt || '—' }}</td>
               <td>
                 <div class="action-buttons">
-                  <button v-if="a.status === 'draft' || a.status === 'ready'" class="btn btn-sm" @click="router.push({ name: 'classroomActivityEdit', params: { id: a.id } })">编辑</button>
+                  <button v-if="a.status !== 'ended'" class="btn btn-sm" @click="router.push({ name: 'classroomActivityEdit', params: { id: a.id } })">编辑</button>
                   <button v-if="a.status === 'ready'" class="btn btn-sm btn-primary" @click="startActivity(a)">开始课堂</button>
                   <button v-if="a.status === 'ongoing' || a.status === 'ended'" class="btn btn-sm btn-primary" @click="router.push({ name: 'classroomMonitor', params: { id: a.id } })">课堂管理</button>
                   <button v-if="a.status !== 'draft'" class="btn btn-sm" @click="router.push({ name: 'classroomMonitor', params: { id: a.id }, query: { tab: 'teach' } })"><i class="fa-solid fa-chalkboard-user"></i> 投屏示教</button>

@@ -12,10 +12,12 @@
         </div>
       </div>
       <div class="ce-topbar-actions">
-        <button class="btn" :disabled="saving" @click="saveActivity(false)">{{ saving ? '保存中…' : '保存草稿' }}</button>
-        <button class="btn btn-primary" :disabled="saving" @click="saveActivity(true)"><i class="fa-solid fa-paper-plane"></i> 保存并发布</button>
+        <button v-if="!isOngoing" class="btn" :disabled="saving" @click="saveActivity(false)">{{ saving ? '保存中…' : '保存草稿' }}</button>
+        <button class="btn btn-primary" :disabled="saving" @click="saveActivity(true)"><i class="fa-solid fa-paper-plane"></i> {{ saving ? '保存中…' : (isOngoing ? '保存修改' : '保存并发布') }}</button>
       </div>
     </div>
+
+    <div v-if="isOngoing" class="ce-live-tip card"><i class="fa-solid fa-circle-info"></i> 课堂进行中：可继续修改课程内容，保存后学员端刷新或轮询即可看到最新内容；已提交的作答记录会保留。</div>
 
     <div class="ce-layout">
       <main class="ce-main">
@@ -176,7 +178,7 @@
             </div>
           </div>
           <div class="side-tip"><i class="fa-solid fa-lightbulb"></i> 发布后可在「影像科课堂教学」列表中点击“开始课堂”，按教学进度逐节开放。</div>
-          <button class="btn btn-primary side-save" :disabled="saving" @click="saveActivity(true)"><i class="fa-solid fa-paper-plane"></i> 保存并发布</button>
+          <button class="btn btn-primary side-save" :disabled="saving" @click="saveActivity(true)"><i class="fa-solid fa-paper-plane"></i> {{ saving ? '保存中…' : (isOngoing ? '保存修改' : '保存并发布') }}</button>
         </div>
       </aside>
     </div>
@@ -322,6 +324,7 @@ const state = ref(null)
 const activity = ref(null)
 const saving = ref(false)
 const isNew = computed(() => !route.params.id)
+const isOngoing = computed(() => activity.value?.status === 'ongoing')
 
 onMounted(async () => {
   try {
@@ -329,9 +332,9 @@ onMounted(async () => {
     if (route.params.id) {
       const found = activityOf(state.value, route.params.id)
       if (!found) { toast.show('未找到该课堂活动', 'error'); router.replace({ name: 'classroomActivities' }); return }
-      if (found.status !== 'draft' && found.status !== 'ready') {
-        toast.show('该课堂活动已开始或已结束，不能再编辑', 'warning')
-        router.replace({ name: found.status === 'ongoing' ? 'classroomMonitor' : 'classroomReport', params: { id: found.id } })
+      if (found.status === 'ended') {
+        toast.show('该课堂活动已结束，请先在课堂管理中重启后再编辑', 'warning')
+        router.replace({ name: 'classroomReport', params: { id: found.id } })
         return
       }
       activity.value = JSON.parse(JSON.stringify(found))
@@ -545,7 +548,10 @@ function saveQuestion() {
   if (qForm.type === 'fill' && !String(qForm.answer).trim()) { toast.show('请填写参考答案', 'warning'); return }
   if ((qForm.type === 'short' || qForm.type === 'report') && !String(qForm.answer).trim()) { toast.show('请填写参考答案', 'warning'); return }
 
+  // 编辑已有题目时保留表单未展示的元字段（题目级修改权限、选项级统计分组等）
+  const existingQ = editingQid.value ? activity.value.questions.find(x => x.id === editingQid.value) : null
   const q = {
+    ...(existingQ ? JSON.parse(JSON.stringify(existingQ)) : {}),
     id: editingQid.value || makeId('q'),
     type: qForm.type,
     stem: qForm.stem.trim(),
@@ -621,17 +627,49 @@ async function saveActivity(publish) {
       fresh.activities.unshift(target)
     } else {
       const oldStatus = target.status
+      if (oldStatus === 'ended') {
+        state.value = fresh
+        toast.show('课堂已结束，本次修改未保存；请先在课堂管理中重启后再编辑', 'warning')
+        return
+      }
+      const live = {
+        submissions: target.submissions || {},
+        startedAt: target.startedAt || null,
+        currentSectionId: target.currentSectionId || null,
+        submitMode: target.submitMode || 'section',
+        allowEditSubmitted: !!target.allowEditSubmitted,
+        sectionStatus: new Map((target.sections || []).map(s => [s.id, s.status])),
+        sectionEdit: new Map((target.sections || []).map(s => [s.id, !!s.allowEditSubmitted])),
+        questionEdit: new Map((target.questions || []).map(q => [q.id, !!q.allowEditSubmitted]))
+      }
       Object.assign(target, JSON.parse(JSON.stringify(a)))
       target.id = a.id
       target.updatedAt = now
-      target.status = publish ? 'ready' : (oldStatus === 'ready' ? 'ready' : 'draft')
-      target.submissions = target.submissions || {}
+      if (oldStatus === 'ongoing') {
+        // 进行中的课堂：保留实时状态、学员提交记录和课堂控制中设置的权限，
+        // 只把编辑器里最新的标题、学员、影像和题目内容写回。
+        target.status = 'ongoing'
+        target.submissions = live.submissions
+        target.startedAt = live.startedAt
+        target.endedAt = null
+        target.submitMode = live.submitMode
+        target.allowEditSubmitted = live.allowEditSubmitted
+        target.sections.forEach(s => {
+          s.status = live.sectionStatus.has(s.id) ? live.sectionStatus.get(s.id) : 'pending'
+          s.allowEditSubmitted = live.sectionEdit.get(s.id) || false
+        })
+        target.questions.forEach(q => { q.allowEditSubmitted = live.questionEdit.get(q.id) || false })
+        target.currentSectionId = live.currentSectionId && target.sections.some(s => s.id === live.currentSectionId) ? live.currentSectionId : null
+      } else {
+        target.status = publish ? 'ready' : (oldStatus === 'ready' ? 'ready' : 'draft')
+        target.submissions = target.submissions || {}
+      }
     }
     target.updatedAt = now
     target.sections.forEach((s, i) => { s.order = i + 1; if (!target.status || target.status !== 'ready') s.status = s.status || 'pending' })
     await saveClassroomState(fresh)
     state.value = fresh
-    toast.show(publish ? '课堂教学已保存并发布' : '课堂教学已保存', 'success')
+    toast.show(target.status === 'ongoing' ? '课堂内容已更新，学员端将同步最新内容' : (publish ? '课堂教学已保存并发布' : '课堂教学已保存'), 'success')
     router.push({ name: 'classroomActivities' })
   } catch (e) {
     toast.show('保存失败：' + (e?.message || ''), 'error')
@@ -641,6 +679,8 @@ async function saveActivity(publish) {
 
 <style scoped>
 .ce-page { display: flex; flex-direction: column; gap: 16px; }
+.ce-live-tip { padding: 10px 15px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; font-size: 12px; line-height: 1.6; border-radius: 8px; }
+.ce-live-tip i { margin-right: 5px; }
 .ce-topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 20px; position: sticky; top: 0; z-index: 20; }
 .ce-topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .ce-title-row { display: flex; align-items: center; gap: 10px; }
