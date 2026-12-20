@@ -182,7 +182,7 @@ import { toast, confirm } from '@ai-sp/shared'
 import { useUserStore } from '@/stores/user'
 import TrainingTopBar from '@/components/TrainingTopBar.vue'
 import { ImagePanel } from '@ai-sp/shared/imaging-ui'
-import { getImagingSample, studentTitleOf, DEIDENTIFY_ROWS } from '@ai-sp/shared/imaging'
+import { getImagingSample, studentTitleOf, DEIDENTIFY_ROWS, buildOfflineCompanionReply } from '@ai-sp/shared/imaging'
 import { useReportCompanion } from '@/composables/useReportCompanion'
 import CompanionPanel from '@/views/report-writing/components/CompanionPanel.vue'
 import NotesPanel from '@/views/report-writing/components/NotesPanel.vue'
@@ -339,6 +339,14 @@ watch(() => student.value?.member.id, (id) => {
   try { notes.value = localStorage.getItem(notesKey()) || '' } catch { notes.value = '' }
   try { chat.value = JSON.parse(localStorage.getItem(chatKey()) || '[]') } catch { chat.value = [] }
   if (!Array.isArray(chat.value)) chat.value = []
+  // 新浏览器/静态托管没有历史对话时，预置一条不泄答案的伴学示例。
+  if (!chat.value.length) {
+    const demoQuestion = '这一段该写哪几类内容？'
+    chat.value = [
+      { role: 'user', text: demoQuestion },
+      { role: 'ai', text: buildOfflineCompanionReply(demoQuestion, 'findings') }
+    ]
+  }
 }, { immediate: true })
 watch(notes, (v) => {
   if (!student.value) return

@@ -154,3 +154,47 @@ export function buildCompanionPrompt({ sample, reportText, segment, question, hi
 
   return { system, messages: msgs }
 }
+
+/**
+ * 静态托管/无 LLM 后端时的本地演示回答。
+ * 学生侧只给写作方法提示，不透露本病例的具体征象或诊断（不绕过出站红线原则）。
+ */
+export function buildOfflineCompanionReply(question = '', segment = 'findings') {
+  const q = String(question || '').trim()
+  const guide = SEGMENT_GUIDE[segment] || SEGMENT_GUIDE.findings
+  if (/漏|漏了|完整|检查|遗漏/.test(q)) {
+    return '建议按这个顺序自查：检查方法是否交代，影像所见是否覆盖主要征象的部位、范围、大小/形态、边界、密度或信号/强化及重要阴性征象，诊断意见是否给出依据和建议。'
+  }
+  if (/顺序|结构|组织|怎么组织|怎么描述/.test(q)) {
+    return '建议先写定位与范围，再写数目/大小、形态与边界，接着写密度/信号或强化，最后补充邻近结构与重要阴性征象；诊断意见再归纳诊断倾向、依据与建议。'
+  }
+  if (/对|错|评|改/.test(q)) {
+    return '不要急着写结论。先回到图像，按“定位、形态、密度/信号、邻近结构、重要阴性征象”逐项找出依据，再检查影像所见是否支撑诊断意见。'
+  }
+  if (/是什么|什么病|诊断|考虑|是什么病/.test(q)) {
+    return GUIDE_FALLBACK
+  }
+  return `${guide} 可以先用你自己的话写下观察到的内容，再按自查清单逐项核对。`
+}
+
+/**
+ * 教师端 AI 教学助手在静态托管/无 LLM 后端时的本地演示回答，
+ * 直接使用当前病例的参考答案与题目解析，仅用于投屏示教。
+ */
+export function buildOfflineTeacherReply(question = '', sample = {}) {
+  const q = String(question || '').trim()
+  const g = sample.goldStandard || {}
+  if (!String(g.findings || '').trim() && !String(g.impression || '').trim()) {
+    return '本病例尚未配置参考报告，暂时无法生成解读。'
+  }
+  if (/鉴别|依据|定性|要点|考虑/.test(q)) {
+    return `本例的影像所见：${g.findings || '—'}\n\n诊断意见：${g.impression || '—'}`
+  }
+  if (/书写|示范|表达|怎么写|报告/.test(q)) {
+    return `可参考以下书面表达：\n检查方法：${g.technique || '—'}\n影像所见：${g.findings || '—'}\n诊断意见：${g.impression || '—'}`
+  }
+  if (/征象|读片|解读|主要|表现|所见|看/.test(q)) {
+    return `本例的主要影像学所见：\n${g.findings || '—'}\n\n诊断提示：\n${g.impression || '—'}`
+  }
+  return `结合本病例参考报告：\n${g.findings || '—'}\n\n${g.impression || '—'}`
+}

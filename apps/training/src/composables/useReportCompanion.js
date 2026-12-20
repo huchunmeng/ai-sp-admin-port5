@@ -5,7 +5,7 @@
 
 import { useAIChat } from './useAIChat'
 import {
-  buildCompanionPrompt, checkRedline, extractFactWords, goldFullTextOf, GUIDE_FALLBACK
+  buildCompanionPrompt, checkRedline, extractFactWords, goldFullTextOf, GUIDE_FALLBACK, buildOfflineCompanionReply
 } from '@ai-sp/shared/imaging'
 
 export function useReportCompanion() {
@@ -23,10 +23,11 @@ export function useReportCompanion() {
 
     const prompt = buildCompanionPrompt({ sample, reportText, segment, question, history })
     const res = await sendMessage(prompt.messages, prompt.system, { temperature: 0.4, maxTokens: 400 })
-    if (!res.ok) return { ok: false, text: '没连上模型，稍后再问一次。', reason: 'llm' }
+    // 静态托管没有 /api/llm 后端（或模型临时不可用）时，用本地引导话术保证演示可用。
+    if (!res.ok) return { ok: true, text: buildOfflineCompanionReply(question, segment), reason: 'offline', fallback: true }
 
     const text = String(res.content || '').trim()
-    if (!text) return { ok: false, text: '这次没生成好，换个问法再试试。', reason: 'empty' }
+    if (!text) return { ok: true, text: buildOfflineCompanionReply(question, segment), reason: 'offline', fallback: true }
 
     // 出站红线：命中则丢弃，改回引导话术（宁可少答一句，不可泄一句答案）
     const redline = checkRedline(text, goldFullTextOf(gold), extractFactWords(gold))

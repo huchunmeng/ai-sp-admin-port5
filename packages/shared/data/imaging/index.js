@@ -36,7 +36,8 @@ export { IMAGING_SAMPLES, MODALITIES, BODY_PARTS, SAMPLE_STATUS, DEFAULT_VIEWS, 
 export {
   MAX_COMMON_SUBSTRING, GUIDE_FALLBACK, SEGMENT_GUIDE,
   extractFactWords, longestCommonSubstring, checkRedline,
-  buildCompanionPrompt, goldFullTextOf
+  buildCompanionPrompt, goldFullTextOf,
+  buildOfflineCompanionReply, buildOfflineTeacherReply
 } from './companion.js'
 
 import { IMAGING_SAMPLES, viewMeta } from './samples.js'

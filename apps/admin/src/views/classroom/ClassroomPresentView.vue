@@ -160,7 +160,7 @@ import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from '@ai-sp/shared'
 import { ImagePanel, sendLlm } from '@ai-sp/shared/imaging-ui'
-import { getImagingSample } from '@ai-sp/shared/imaging'
+import { getImagingSample, buildOfflineTeacherReply } from '@ai-sp/shared/imaging'
 import CompanionPanel from '../../../../training/src/views/report-writing/components/CompanionPanel.vue'
 import {
   ACTIVITY_STATUS_TEXT, SECTION_STATUS_TEXT, QUESTION_TYPE_MAP,
@@ -239,6 +239,14 @@ watch(() => sample.value?.id, (id, old) => {
     teachTab.value = 'read'
     cancelPendingDefault()
   }
+  // 新浏览器/静态托管没有历史对话时，预置一条基于当前病例参考答案的示教示例。
+  if (id && !chat.value.length && sample.value) {
+    const demoQuestion = teacherQuickQuestions[0]
+    chat.value = [
+      { role: 'user', text: demoQuestion },
+      { role: 'ai', text: buildOfflineTeacherReply(demoQuestion, sample.value) }
+    ]
+  }
 })
 
 function revealAllSteps() { Object.keys(revealedSteps).forEach(k => { revealedSteps[k] = true }) }
@@ -305,11 +313,11 @@ async function onAsk(question) {
     const history = chat.value.slice(-7, -1).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
     const messages = [...history, { role: 'user', content: teacherContext() + '\n\n【教师提问】' + q }]
     const res = await sendLlm(messages, system, { temperature: 0.35, maxTokens: 600, timeout: 45000 })
-    chat.value.push({ role: 'ai', text: res.ok ? (res.content || '这次没有生成回答，请换一种问法。') : `AI 助手暂时不可用：${res.content}` })
-    if (!res.ok) toast.show('AI 教学助手暂时不可用：' + res.content, 'warning')
+    // 静态托管/模型不可用时，用当前病例参考答案生成离线演示回答，保证投屏示教可用。
+    const content = res.ok ? String(res.content || '').trim() : ''
+    chat.value.push({ role: 'ai', text: content || buildOfflineTeacherReply(q, sample.value) })
   } catch {
-    chat.value.push({ role: 'ai', text: 'AI 教学助手暂时不可用，请稍后重试。' })
-    toast.show('AI 教学助手暂时不可用，请稍后重试', 'warning')
+    chat.value.push({ role: 'ai', text: buildOfflineTeacherReply(q, sample.value) })
   } finally { chatLoading.value = false }
 }
 </script>
