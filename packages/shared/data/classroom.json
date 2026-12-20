@@ -405,23 +405,9 @@
           "analysis": "直径狭窄率=（参考管腔直径−最小管腔直径）÷参考管腔直径×100%=（3.0−0.9）÷3.0×100%=70%，属于重度狭窄；AI报告“轻度”不正确，应选C。"
         }
       ],
-      "submissions": {
-        "stu-001": {
-          "studentId": "stu-001",
-          "answers": {
-            "act-20261220-ccta-q1": "A",
-            "act-20261220-ccta-q2": "B",
-            "act-20261220-ccta-q3": "B"
-          },
-          "sectionSubmittedAt": {
-            "act-20261220-ccta-sec1": "2026-12-20 15:26"
-          },
-          "startedAt": "2026-12-20 15:26",
-          "submittedAt": "2026-12-20 15:26"
-        }
-      },
+      "submissions": {},
       "createdAt": "2026-12-20 12:00",
-      "updatedAt": "2026-12-20 15:26",
+      "updatedAt": "2026-12-20 15:15",
       "startedAt": "2026-12-20 12:00",
       "endedAt": null,
       "currentSectionId": "act-20261220-ccta-sec1"
