@@ -13,6 +13,7 @@
       </div>
       <div class="cr-top-actions">
         <button class="btn" @click="refresh"><i class="fa-solid fa-rotate"></i> 刷新</button>
+        <button class="btn" @click="showDemoAnalysis = !showDemoAnalysis"><i class="fa-solid fa-wand-magic-sparkles"></i> {{ showDemoAnalysis ? '隐藏演示分析' : '演示分析' }}</button>
         <button class="btn btn-primary" @click="copyShareLink"><i class="fa-solid fa-link"></i> 复制分享链接</button>
       </div>
     </div>
@@ -20,6 +21,20 @@
     <div v-if="shareMode" class="share-note card">
       <i class="fa-solid fa-shield-halved"></i> 本页为课堂学情报告的只读分享页，可免登录查看；无需编辑或控制课堂进度。
     </div>
+
+    <section v-if="showDemoAnalysis" class="card report-card ai-insight ai-demo">
+      <div class="ai-head">
+        <div>
+          <h3><i class="fa-solid fa-robot"></i> AI 课堂学情分析</h3>
+          <p>使用《题目设置-教创新赛》中的假设性课堂测评文案</p>
+        </div>
+        <span class="badge badge-warning">演示数据</span>
+      </div>
+      <div class="ai-paras">
+        <p v-for="(line, i) in demoAnalysisParagraphs" :key="i"><b>{{ i + 1 }}、</b>{{ line }}</p>
+      </div>
+      <div class="ai-demo-note"><i class="fa-solid fa-circle-info"></i> 演示文案，不代表当前课堂的真实作答统计。</div>
+    </section>
 
     <div v-if="!summary.submittedCount" class="card empty-report">
       <div class="empty-report-icon"><i class="fa-solid fa-chart-simple"></i></div>
@@ -50,6 +65,32 @@
           <div class="rs-sub">掌握度低于 {{ Math.round(WEAK_KNOWLEDGE_THRESHOLD * 100) }}%</div>
         </div>
       </div>
+
+      <section v-if="insight" class="card report-card ai-insight">
+        <div class="ai-head">
+          <div>
+            <h3><i class="fa-solid fa-robot"></i> AI 课堂学情分析</h3>
+            <p>根据已提交的课堂作答自动生成</p>
+          </div>
+          <span class="badge badge-info">实测数据</span>
+        </div>
+        <div class="ai-paras">
+          <p v-for="(line, i) in insight.paragraphs" :key="i"><b>{{ i + 1 }}、</b>{{ line }}</p>
+        </div>
+        <div v-if="insight.featureGroups.length" class="feature-groups">
+          <div v-for="g in insight.featureGroups" :key="g.label" class="feature-group">
+            <div class="feature-group-title">
+              <b>{{ g.label }} · 各征象识别率</b>
+              <span>有效作答 {{ g.answeredCount }} 人次</span>
+            </div>
+            <div v-for="s in g.stats" :key="s.key" class="feature-row">
+              <span class="feature-name">{{ s.text }}</span>
+              <div class="feature-bar"><div class="feature-bar-inner" :class="{ weak: s.chosenRate < WEAK_KNOWLEDGE_THRESHOLD }" :style="{ width: pct(s.chosenRate) }"></div></div>
+              <span class="feature-rate" :class="{ weak: s.chosenRate < WEAK_KNOWLEDGE_THRESHOLD }">{{ pct(s.chosenRate) }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- 知识点掌握 -->
       <section class="card report-card">
@@ -120,7 +161,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { toast } from '@ai-sp/shared'
 import {
   QUESTION_TYPE_MAP, WEAK_KNOWLEDGE_THRESHOLD,
-  loadClassroomState, activityOf, summarizeActivity
+  loadClassroomState, activityOf, summarizeActivity, buildLearningAnalysis
 } from '@ai-sp/shared/classroom'
 
 const route = useRoute()
@@ -141,6 +182,12 @@ const summary = computed(() => activity.value ? summarizeActivity(activity.value
   averageAccuracy: 0, rows: [], knowledgePoints: [], questions: [], weakKnowledgePoints: []
 })
 const shareMode = computed(() => route.query.share === '1')
+const showDemoAnalysis = ref(route.query.demo === '1')
+const demoAnalysisParagraphs = [
+  '通过三个小节的互动测评发现，全班对冠状动脉解剖定位、斑块性质判断及狭窄程度分级等基础知识掌握较好，整体答题正确率较高。',
+  '进一步分析发现，学生对冠状动脉高危斑块征象的识别能力相对薄弱，其中餐巾环征（Napkin-ring sign）的理解和识别正确率最低，提示学生对高危斑块的影像特征及其形成机制认识不足。'
+]
+const insight = computed(() => activity.value && summary.value.submittedCount ? buildLearningAnalysis(activity.value, summary.value) : null)
 const generatedAt = ref('')
 function pct(n) { return `${Math.round((n || 0) * 100)}%` }
 
@@ -178,6 +225,29 @@ generatedAt.value = new Date().toLocaleString('zh-CN', { hour12: false })
 .report-card-head { margin-bottom: 12px; }
 .report-card-head h3 { margin: 0; font-size: 15px; font-weight: 650; color: #1f2937; }
 .report-card-head p { margin: 4px 0 0; font-size: 12px; color: #9ca3af; }
+.ai-insight { border: 1px solid #dbeafe; background: linear-gradient(135deg, #f8fcff 0%, #f4f8ff 100%); }
+.ai-demo { border-style: dashed; border-color: #f2d7a1; background: #fffdf7; }
+.ai-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.ai-head h3 { margin: 0; font-size: 15px; font-weight: 650; color: #1e3a8a; }
+.ai-head h3 i { margin-right: 5px; color: #2563eb; }
+.ai-head p { margin: 4px 0 0; font-size: 12px; color: #7c8da6; }
+.ai-paras p { margin: 8px 0; font-size: 13px; line-height: 1.85; color: #334155; }
+.ai-paras b { color: #2563eb; font-weight: 650; }
+.ai-demo .ai-paras p { color: #5c4a2c; }
+.ai-demo .ai-paras b { color: #b45309; }
+.ai-demo-note { margin-top: 9px; font-size: 11px; color: #a07a31; }
+.ai-demo-note i { margin-right: 4px; }
+.feature-groups { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #cbdff5; }
+.feature-group + .feature-group { margin-top: 14px; }
+.feature-group-title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; font-size: 12px; color: #334155; }
+.feature-group-title span { font-size: 11px; color: #94a3b8; }
+.feature-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.feature-name { flex: 0 0 300px; font-size: 12px; color: #475569; }
+.feature-bar { flex: 1; height: 7px; border-radius: 4px; background: #e2ecf8; overflow: hidden; }
+.feature-bar-inner { height: 100%; border-radius: 4px; background: #2563eb; }
+.feature-bar-inner.weak { background: #f59e0b; }
+.feature-rate { flex: 0 0 46px; text-align: right; font-size: 12px; font-weight: 600; color: #1d4ed8; }
+.feature-rate.weak { color: #b45309; }
 .kp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .kp-card { border: 1px solid #e9eef5; border-radius: 8px; padding: 12px 14px; background: #fbfdff; }
 .kp-card.weak { border-color: #fde2b8; background: #fffcf7; }

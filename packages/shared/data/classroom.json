@@ -323,6 +323,7 @@
           "type": "multiple",
           "score": 15,
           "knowledgePoint": "斑块性质判断",
+          "optionStatGroup": "高危斑块征象",
           "stem": "观察给出的冠状动脉CTA图像，你发现了哪些高危斑块的影像学特征？",
           "options": [
             {

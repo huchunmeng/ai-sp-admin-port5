@@ -308,9 +308,27 @@ export function summarizeActivity(activity) {
       score += item.score; max += item.max; answeredCount += 1; ratioSum += item.ratio
       if (item.correct) correctCount += 1
     }
+    let optionStats = []
+    if (q.type === 'multiple' && Array.isArray(q.options)) {
+      const correctKeys = new Set((q.answer || []).map(String))
+      const chosen = new Map((q.options || []).map(o => [String(o.key), 0]))
+      for (const r of rows) {
+        const item = r.items.find(x => x.questionId === q.id)
+        if (!item || !item.answered) continue
+        const picked = Array.isArray(r.submission?.answers?.[q.id]) ? r.submission.answers[q.id].map(String) : []
+        for (const key of chosen.keys()) if (picked.includes(key)) chosen.set(key, chosen.get(key) + 1)
+      }
+      optionStats = (q.options || []).map(o => ({
+        key: o.key, text: o.text, correct: correctKeys.has(String(o.key)),
+        chosenCount: chosen.get(String(o.key)) || 0,
+        chosenRate: answeredCount ? (chosen.get(String(o.key)) || 0) / answeredCount : 0
+      }))
+    }
     return {
       index: i + 1, id: q.id, type: q.type, score: q.score, stem: q.stem,
       knowledgePoint: q.knowledgePoint || '未标注知识点',
+      optionStatGroup: q.optionStatGroup || '',
+      optionStats,
       answeredCount, correctCount,
       accuracy: answeredCount ? ratioSum / answeredCount : 0,
       avgScore: answeredCount ? score / answeredCount : 0,
@@ -328,6 +346,47 @@ export function summarizeActivity(activity) {
     knowledgePoints,
     questions,
     weakKnowledgePoints: knowledgePoints.filter(k => k.weak)
+  }
+}
+
+/**
+ * 课堂学情分析（本地规则生成，不调用大模型）：
+ * · 按真实已提交作答汇总各知识点掌握情况；
+ * · 对标注了 optionStatGroup 的多选题做选项级识别率分析（如高危斑块4个征象）；
+ * · 无提交时返回 null，由报告页展示空态。
+ */
+export function buildLearningAnalysis(activity, summary) {
+  if (!summary || !summary.submittedCount) return null
+  const fmt = n => `${Math.round((n || 0) * 100)}%`
+  const strong = (summary.knowledgePoints || []).filter(k => !k.weak && k.answeredCount > 0).sort((a, b) => b.accuracy - a.accuracy)
+  const weak = (summary.knowledgePoints || []).filter(k => k.weak).sort((a, b) => a.accuracy - b.accuracy)
+  const sectionCount = (activity?.sections || []).length || 0
+  const firstParts = []
+  firstParts.push(`通过${sectionCount}个小节的互动测评发现，`)
+  if (strong.length) firstParts.push(`参评学生对${strong.map(k => k.name).join('、')}等基础知识掌握较好，`)
+  firstParts.push(`整体平均正确率为${fmt(summary.averageAccuracy)}。`)
+  if (weak.length) firstParts.push(`相对薄弱的知识点为${weak.map(k => `${k.name}（${fmt(k.accuracy)}）`).join('、')}。`)
+  else firstParts.push('各知识点掌握较均衡，暂未发现明显薄弱知识点。')
+  const paragraphs = [firstParts.join('')]
+
+  const featureGroups = []
+  for (const q of summary.questions || []) {
+    if (!q.optionStatGroup || q.type !== 'multiple' || !q.answeredCount) continue
+    const correctStats = (q.optionStats || []).filter(o => o.correct)
+    if (!correctStats.length) continue
+    const sorted = [...correctStats].sort((a, b) => a.chosenRate - b.chosenRate)
+    const weakest = sorted[0]
+    const averageRate = correctStats.reduce((s, o) => s + o.chosenRate, 0) / correctStats.length
+    featureGroups.push({ label: q.optionStatGroup, questionId: q.id, answeredCount: q.answeredCount, averageRate, weakest, stats: correctStats })
+    let text = `进一步分析${q.optionStatGroup}的识别情况：各征象平均识别率为${fmt(averageRate)}，其中${weakest.text}的识别率最低（${fmt(weakest.chosenRate)}）。`
+    if (weakest.chosenRate < WEAK_KNOWLEDGE_THRESHOLD) text += '提示学生对该征象的影像特征及形成机制认识不足，建议结合典型影像重点讲评。'
+    paragraphs.push(text)
+  }
+  return {
+    paragraphs,
+    strongKnowledgePoints: strong.map(k => k.name),
+    weakKnowledgePoints: weak.map(k => k.name),
+    featureGroups
   }
 }
 
@@ -702,7 +761,7 @@ function buildCctaCompetitionQuestionSet(prefix) {
       analysis: '箭头所示病变同时含有钙化成分与非钙化成分，属于混合斑块。'
     },
     {
-      id: p(5), type: 'multiple', score: 15, knowledgePoint: '斑块性质判断',
+      id: p(5), type: 'multiple', score: 15, knowledgePoint: '斑块性质判断', optionStatGroup: '高危斑块征象',
       stem: '观察给出的冠状动脉CTA图像，你发现了哪些高危斑块的影像学特征？',
       options: [
         { key: 'A', text: '低衰减斑块（Low-attenuation plaque）' },
