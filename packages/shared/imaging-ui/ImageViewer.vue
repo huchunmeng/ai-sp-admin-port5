@@ -415,13 +415,11 @@ function ensureLayers() {
 ensureLayers()
 
 /**
- * 并列时最多显示 3 个（再多就拥挤），其余通过序列条切到单序列大图看。
- * 单序列病例（如颅脑CT 只有轴位）就显示 1 个。
+ * 当前界面一次只显示激活序列；层面函数传入的是 views 的下标（activeIndex），
+ * 所以这里必须始终保留完整序列列表，不能用“仅激活序列”的临时数组——
+ * 否则超过 3 个序列时，第 2 个起 activeIndex 在可见列表中越界，切过去只显示第 1 层且无法翻层。
  */
-const visibleViews = computed(() => {
-  if (views.value.length <= 3) return views.value
-  return [views.value[activeIndex.value]]
-})
+const visibleViews = computed(() => views.value)
 
 function selectView(vi) {
   activeIndex.value = vi
