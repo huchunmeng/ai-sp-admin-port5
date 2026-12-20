@@ -76,8 +76,15 @@ export function resolveStudent(state, identity = {}, activityId = '') {
   return null
 }
 
+/** 一套题目对应一个影像报告：取当前报告的小节 / 题目 */
+export function sectionsForReport(activity, reportSampleId = activity?.reportSampleId) {
+  return (activity?.sections || []).filter(s => !s.reportSampleId || s.reportSampleId === reportSampleId)
+}
+export function questionsForReport(activity, reportSampleId = activity?.reportSampleId) {
+  return (activity?.questions || []).filter(q => !q.reportSampleId || q.reportSampleId === reportSampleId)
+}
 export function sortedSections(activity) {
-  return [...(activity.sections || [])].sort((a, b) => (a.order || 0) - (b.order || 0))
+  return sectionsForReport(activity).slice().sort((a, b) => (a.order || 0) - (b.order || 0))
 }
 export function sectionQuestions(activity, section) {
   const ids = section.questionIds || []
@@ -199,7 +206,8 @@ export function submissionOf(activity, studentId) {
 export function submittedSectionIds(activity, studentId) {
   const sub = submissionOf(activity, studentId)
   if (!sub) return []
-  return Object.keys(sub.sectionSubmittedAt || {})
+  const currentIds = new Set(sectionsForReport(activity).map(s => s.id))
+  return Object.keys(sub.sectionSubmittedAt || {}).filter(id => currentIds.has(id))
 }
 export function isSectionSubmitted(activity, studentId, sectionId) {
   return submittedSectionIds(activity, studentId).includes(sectionId)
@@ -210,7 +218,7 @@ export function evaluateSubmission(activity, submission) {
   const items = []
   let totalScore = 0, maxScore = 0, answeredMax = 0
   const kpMap = new Map()
-  for (const q of activity.questions || []) {
+  for (const q of questionsForReport(activity)) {
     const max = Number(q.score) || 0
     maxScore += max
     const raw = submission?.answers ? submission.answers[q.id] : undefined
@@ -252,6 +260,7 @@ export function sectionScore(activity, submission, section) {
 export function summarizeActivity(activity) {
   const members = activity?.students || []
   const subs = submissionsOf(activity)
+  const currentQuestions = questionsForReport(activity)
   const rows = []
   for (const m of members) {
     const sub = subs[m.id]
@@ -270,11 +279,11 @@ export function summarizeActivity(activity) {
   const total = members.length
   const avgScore = submittedCount ? rows.reduce((s, r) => s + r.totalScore, 0) / submittedCount : 0
   const avgAccuracy = submittedCount ? rows.reduce((s, r) => s + r.accuracy, 0) / submittedCount : 0
-  const maxScore = (activity.questions || []).reduce((s, q) => s + (Number(q.score) || 0), 0)
+  const maxScore = currentQuestions.reduce((s, q) => s + (Number(q.score) || 0), 0)
 
-  const kpNames = [...new Set((activity.questions || []).map(q => q.knowledgePoint || '未标注知识点'))]
+  const kpNames = [...new Set(currentQuestions.map(q => q.knowledgePoint || '未标注知识点'))]
   const knowledgePoints = kpNames.map(name => {
-    const qs = (activity.questions || []).filter(q => (q.knowledgePoint || '未标注知识点') === name)
+    const qs = currentQuestions.filter(q => (q.knowledgePoint || '未标注知识点') === name)
     let score = 0, max = 0, correctCount = 0, answeredCount = 0
     const weakStudents = []
     for (const r of rows) {
@@ -300,7 +309,7 @@ export function summarizeActivity(activity) {
     }
   })
 
-  const questions = (activity.questions || []).map((q, i) => {
+  const questions = currentQuestions.map((q, i) => {
     let score = 0, max = 0, answeredCount = 0, correctCount = 0, ratioSum = 0
     for (const r of rows) {
       const item = r.items.find(x => x.questionId === q.id)
@@ -360,7 +369,7 @@ export function buildLearningAnalysis(activity, summary) {
   const fmt = n => `${Math.round((n || 0) * 100)}%`
   const strong = (summary.knowledgePoints || []).filter(k => !k.weak && k.answeredCount > 0).sort((a, b) => b.accuracy - a.accuracy)
   const weak = (summary.knowledgePoints || []).filter(k => k.weak).sort((a, b) => a.accuracy - b.accuracy)
-  const sectionCount = (activity?.sections || []).length || 0
+  const sectionCount = sectionsForReport(activity).length
   const firstParts = []
   firstParts.push(`通过${sectionCount}个小节的互动测评发现，`)
   if (strong.length) firstParts.push(`参评学生对${strong.map(k => k.name).join('、')}等基础知识掌握较好，`)
@@ -409,6 +418,13 @@ function normalizeClassroomState(data) {
     }
     if (!activity.reportSampleId || !activity.reportSampleIds.includes(activity.reportSampleId)) {
       activity.reportSampleId = activity.reportSampleIds[0] || ''
+    }
+    // 一套题目对应一个报告：旧数据的小节/题目尚无绑定时，归属活动当前报告。
+    for (const sec of activity.sections || []) {
+      if (!sec.reportSampleId) sec.reportSampleId = activity.reportSampleId
+    }
+    for (const q of activity.questions || []) {
+      if (!q.reportSampleId) q.reportSampleId = activity.reportSampleId
     }
     delete activity.classId
   }
@@ -817,11 +833,11 @@ function buildSeed() {
     id, title, students: members.map(m => ({ ...m })), reportSampleIds: [sampleId], reportSampleId: sampleId, reportTitle: sampleTitle,
     status, submitMode: 'section', allowEditSubmitted: false,
     sections: [
-      { id: `${id}-sec1`, title: '第一小节 · 检查方法与阅片要点', order: 1, status: sectionsStatus[0], questionIds: [`${id}-q1`, `${id}-q2`] },
-      { id: `${id}-sec2`, title: '第二小节 · 征象识别与定位定性', order: 2, status: sectionsStatus[1], questionIds: [`${id}-q3`, `${id}-q4`, `${id}-q5`] },
-      { id: `${id}-sec3`, title: '第三小节 · 诊断意见与报告表达', order: 3, status: sectionsStatus[2], questionIds: [`${id}-q6`, `${id}-q7`, `${id}-q8`] }
+      { id: `${id}-sec1`, title: '第一小节 · 检查方法与阅片要点', order: 1, status: sectionsStatus[0], questionIds: [`${id}-q1`, `${id}-q2`], reportSampleId: sampleId },
+      { id: `${id}-sec2`, title: '第二小节 · 征象识别与定位定性', order: 2, status: sectionsStatus[1], questionIds: [`${id}-q3`, `${id}-q4`, `${id}-q5`], reportSampleId: sampleId },
+      { id: `${id}-sec3`, title: '第三小节 · 诊断意见与报告表达', order: 3, status: sectionsStatus[2], questionIds: [`${id}-q6`, `${id}-q7`, `${id}-q8`], reportSampleId: sampleId }
     ],
-    questions: buildQuestionSet(id), submissions: {},
+    questions: buildQuestionSet(id).map(q => ({ ...q, reportSampleId: sampleId })), submissions: {},
     createdAt: created, updatedAt: updated, startedAt, endedAt, currentSectionId
   })
 
@@ -834,7 +850,7 @@ function buildSeed() {
   const cctaId = 'act-20261220-ccta'
   const ccta = makeActivity(cctaId, '冠状动脉CTA读片 · 课堂教学', 'CCTA-002', '冠状动脉CTA · LAD为主多发钙化', 'ongoing', ['open', 'pending', 'pending'], `${cctaId}-sec1`, '2026-12-20 12:00', null, '2026-12-20 12:00', '2026-12-20 15:15')
   ccta.reportSampleIds = ['CCTA-001', 'CCTA-002', 'CCTA-003']
-  ccta.questions = buildCctaCompetitionQuestionSet(cctaId)
+  ccta.questions = buildCctaCompetitionQuestionSet(cctaId).map(q => ({ ...q, reportSampleId: 'CCTA-002' }))
   ccta.sections[0].title = '第一小节 · 基础识别'
   ccta.sections[1].title = '第二小节 · 斑块定性'
   ccta.sections[2].title = '第三小节 · 狭窄定量'

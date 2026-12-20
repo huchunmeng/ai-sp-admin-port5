@@ -33,8 +33,8 @@
         </div>
         <div class="crp-stat card">
           <div class="stat-label"><i class="fa-solid fa-layer-group"></i> 完成小节</div>
-          <div class="stat-value">{{ submittedSecIds.length }}<span> / {{ activity.sections.length }}</span></div>
-          <div class="stat-sub">{{ submittedSecIds.length === activity.sections.length ? '全部小节已完成' : '等待教师开放下一小节' }}</div>
+            <div class="stat-value">{{ submittedSecIds.length }}<span> / {{ orderedSections.length }}</span></div>
+            <div class="stat-sub">{{ submittedSecIds.length === orderedSections.length ? '全部小节已完成' : '等待教师开放下一小节' }}</div>
         </div>
         <div class="crp-stat card">
           <div class="stat-label"><i class="fa-solid fa-triangle-exclamation"></i> 薄弱知识点</div>
@@ -54,7 +54,7 @@
       </section>
 
       <section class="card sections-card">
-        <div class="section-review-head"><h3>作答明细</h3><span>{{ activity.sections.length }} 个小节 · 已提交小节可查看题目解析</span></div>
+            <div class="section-review-head"><h3>作答明细</h3><span>{{ orderedSections.length }} 个小节 · 已提交小节可查看题目解析</span></div>
         <div v-for="(sec, si) in orderedSections" :key="sec.id" class="review-section">
           <div class="review-section-head">
             <div class="rs-left">

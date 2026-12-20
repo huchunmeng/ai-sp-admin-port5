@@ -26,7 +26,7 @@
             <button class="btn btn-sm" @click="goHome"><i class="fa-solid fa-arrow-left"></i> 返回课堂列表</button>
             <div class="cq-heading">
               <div class="cq-title-row"><h2>{{ activity.title }}</h2><span class="badge" :class="statusClass">{{ statusText }}</span></div>
-              <div class="cq-sub">{{ student.member.name }}（{{ student.member.studentNo }}） · {{ safeSampleTitle }} · {{ activity.sections.length }} 个小节 · {{ activity.questions.length }} 题</div>
+              <div class="cq-sub">{{ student.member.name }}（{{ student.member.studentNo }}） · {{ safeSampleTitle }} · {{ orderedSections.length }} 个小节 · {{ courseQuestions.length }} 题</div>
             </div>
           </div>
           <div class="cq-status-right">
@@ -188,7 +188,7 @@ import CompanionPanel from '@/views/report-writing/components/CompanionPanel.vue
 import NotesPanel from '@/views/report-writing/components/NotesPanel.vue'
 import {
   QUESTION_TYPE_MAP, loadClassroomState, saveClassroomState, activityOf, resolveStudent,
-  sortedSections, sectionQuestions, submittedSectionIds as getSubmittedSectionIds,
+  sortedSections, sectionQuestions, questionsForReport, submittedSectionIds as getSubmittedSectionIds,
   formatDateTime, formatAnswer, isAnswerEmpty, editableQuestionIdsFor
 } from '@ai-sp/shared/classroom'
 
@@ -217,6 +217,7 @@ const identity = computed(() => ({ name: userStore.name, examNumber: userStore.e
 const activity = computed(() => state.value ? activityOf(state.value, route.params.id) : null)
 const student = computed(() => state.value ? resolveStudent(state.value, identity.value, route.params.id) : null)
 const orderedSections = computed(() => activity.value ? sortedSections(activity.value) : [])
+const courseQuestions = computed(() => activity.value ? questionsForReport(activity.value) : [])
 const openSection = computed(() => orderedSections.value.find(s => s.status === 'open') || null)
 const submittedSectionIds = computed(() => student.value && activity.value ? getSubmittedSectionIds(activity.value, student.value.member.id) : [])
 const submittedList = submittedSectionIds

@@ -118,7 +118,7 @@
           <div class="ce-card-head">
             <h3>小节与题目</h3>
             <div class="section-add-head">
-              <span class="head-hint">课堂按小节推进；题型不限于选择题，共 {{ activity.questions.length }} 题 · {{ totalScore }} 分</span>
+              <span class="head-hint">课堂按小节推进；题型不限于选择题，共 {{ activeQuestions.length }} 题 · {{ totalScore }} 分</span>
               <button class="btn btn-sm" @click="addSection"><i class="fa-solid fa-plus"></i> 添加小节</button>
             </div>
           </div>
@@ -168,7 +168,7 @@
           <div class="ce-card-head"><h3>活动概览</h3></div>
           <div class="overview-row"><span>参课学员</span><b>{{ activity.students.length }} 人</b></div>
           <div class="overview-row"><span>小节数量</span><b>{{ orderedSections.length }} 个</b></div>
-          <div class="overview-row"><span>题目数量</span><b>{{ activity.questions.length }} 题</b></div>
+          <div class="overview-row"><span>题目数量</span><b>{{ activeQuestions.length }} 题</b></div>
           <div class="overview-row"><span>试卷总分</span><b>{{ totalScore }} 分</b></div>
           <div class="overview-row"><span>作答方式</span><b>{{ SUBMIT_MODE_OPTIONS.find(m => m.value === activity.submitMode)?.label }}</b></div>
           <div class="overview-desc">{{ SUBMIT_MODE_OPTIONS.find(m => m.value === activity.submitMode)?.desc }} · 发布后可在课堂管理「课堂控制」页签随时调整</div>
@@ -314,7 +314,7 @@ import StudentPickerModal from './StudentPickerModal.vue'
 import {
   ACTIVITY_STATUS_TEXT, QUESTION_TYPES, QUESTION_TYPE_MAP, SUBMIT_MODE_OPTIONS,
   loadClassroomState, saveClassroomState,
-  emptyActivity, activityOf, sortedSections, sectionQuestions, findSectionOfQuestion,
+  emptyActivity, activityOf, sortedSections, sectionQuestions, questionsForReport, findSectionOfQuestion,
   makeId, formatDateTime, splitAccepted
 } from '@ai-sp/shared/classroom'
 
@@ -350,10 +350,11 @@ onMounted(async () => {
 
 const orderedSections = computed(() => {
   if (!activity.value) return []
-  return [...activity.value.sections].sort((a, b) => (a.order || 0) - (b.order || 0))
+  return sortedSections(activity.value)
 })
-const totalScore = computed(() => (activity.value?.questions || []).reduce((s, q) => s + (Number(q.score) || 0), 0))
-function typeCount(type) { return (activity.value?.questions || []).filter(q => q.type === type).length }
+const activeQuestions = computed(() => activity.value ? questionsForReport(activity.value) : [])
+const totalScore = computed(() => activeQuestions.value.reduce((s, q) => s + (Number(q.score) || 0), 0))
+function typeCount(type) { return activeQuestions.value.filter(q => q.type === type).length }
 function goBack() { router.push({ name: 'classroomActivities' }) }
 
 // ── 参课学员：从学员库弹窗检索选择 ─────────────────────────────
@@ -424,14 +425,15 @@ function renumberSections() {
 }
 function addSection() {
   const arr = activity.value.sections
+  const count = orderedSections.value.length
   arr.push({
     id: makeId('sec'),
-    title: `第${['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'][arr.length] || (arr.length + 1)}小节`,
-    order: arr.length + 1, status: 'pending', questionIds: []
+    title: `第${['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'][count] || (count + 1)}小节`,
+    order: count + 1, status: 'pending', questionIds: [], reportSampleId: activity.value.reportSampleId
   })
 }
 async function removeSection(sec) {
-  if (activity.value.sections.length <= 1) { toast.show('至少保留 1 个小节', 'warning'); return }
+  if (orderedSections.value.length <= 1) { toast.show('至少保留 1 个小节', 'warning'); return }
   if (sec.questionIds.length) {
     const ok = await confirm(`「${sec.title}」中有 ${sec.questionIds.length} 道题目，删除小节会同时删除这些题目，确定继续吗？`)
     if (!ok) return
@@ -447,7 +449,8 @@ function moveSection(index, dir) {
   const list = arr.map(x => x)
   ;[list[index], list[target]] = [list[target], list[index]]
   list.forEach((s, i) => { s.order = i + 1 })
-  activity.value.sections = list
+  const ids = new Set(list.map(s => s.id))
+  activity.value.sections = [...activity.value.sections.filter(s => !ids.has(s.id)), ...list]
 }
 
 function moveQuestion(sec, index, dir) {
@@ -553,6 +556,7 @@ function saveQuestion() {
   const q = {
     ...(existingQ ? JSON.parse(JSON.stringify(existingQ)) : {}),
     id: editingQid.value || makeId('q'),
+    reportSampleId: existingQ?.reportSampleId || activity.value.reportSampleId,
     type: qForm.type,
     stem: qForm.stem.trim(),
     score: Number(qForm.score) || 0,
@@ -603,6 +607,9 @@ async function saveActivity(publish) {
   if (!a.reportSampleIds.includes(a.reportSampleId)) a.reportSampleId = a.reportSampleIds[0] || ''
   const currentSample = getImagingSample(a.reportSampleId)
   if (currentSample) a.reportTitle = currentSample.title
+  // 新建小节/题目若还没带绑定，归入活动当前选中的影像报告；已有绑定不变。
+  for (const sec of a.sections || []) if (!sec.reportSampleId) sec.reportSampleId = a.reportSampleId
+  for (const q of a.questions || []) if (!q.reportSampleId) q.reportSampleId = a.reportSampleId
   if (publish) {
     if (!a.title.trim()) { toast.show('请填写活动名称', 'warning'); return }
     if (!a.students?.length) { toast.show('请至少添加 1 名参课学员', 'warning'); return }

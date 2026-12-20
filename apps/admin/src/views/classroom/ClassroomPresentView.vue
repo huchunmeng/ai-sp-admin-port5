@@ -237,6 +237,7 @@ watch(() => sample.value?.id, (id, old) => {
     Object.keys(revealedSteps).forEach(k => { revealedSteps[k] = false })
     for (const k of Object.keys(revealedQuestions)) delete revealedQuestions[k]
     teachTab.value = 'read'
+    cancelPendingDefault()
   }
 })
 

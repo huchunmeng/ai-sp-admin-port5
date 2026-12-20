@@ -77,7 +77,7 @@
                 <div class="subtext">已绑定 {{ a.reportSampleIds?.length || (a.reportSampleId ? 1 : 0) }} 道影像题目</div>
               </td>
               <td>{{ studentCount(a) }} 人</td>
-              <td>{{ a.sections.length }} 个小节 · {{ a.questions.length }} 题</td>
+              <td>{{ sectionsForReport(a).length }} 个小节 · {{ questionsForReport(a).length }} 题</td>
               <td>{{ submittedCount(a) }} / {{ studentCount(a) }}</td>
               <td><span class="badge" :class="statusBadge(a.status)">{{ ACTIVITY_STATUS_TEXT[a.status] }}</span></td>
               <td>{{ a.updatedAt || '—' }}</td>
@@ -106,7 +106,7 @@ import { useRouter } from 'vue-router'
 import { toast, confirm } from '@ai-sp/shared'
 import {
   loadClassroomState, saveClassroomState,
-  ACTIVITY_STATUS_TEXT, sortedSections, formatDateTime, restartClassroomForDemo
+  ACTIVITY_STATUS_TEXT, sortedSections, sectionsForReport, questionsForReport, formatDateTime, restartClassroomForDemo
 } from '@ai-sp/shared/classroom'
 
 const router = useRouter()
@@ -139,7 +139,11 @@ function countBy(status) { return (state.value?.activities || []).filter(a => a.
 const totalStudentCount = computed(() => (state.value?.activities || []).reduce((n, a) => n + studentCount(a), 0))
 function resetFilters() { keyword.value = ''; statusFilter.value = '' }
 function studentCount(a) { return (a.students || []).length }
-function submittedCount(a) { return Object.keys(a.submissions || {}).length }
+function submittedCount(a) {
+  const secIds = new Set(sectionsForReport(a).map(s => s.id))
+  if (!secIds.size) return 0
+  return Object.values(a.submissions || {}).filter(sub => Object.keys(sub.sectionSubmittedAt || {}).some(id => secIds.has(id))).length
+}
 function statusBadge(status) {
   return { draft: 'badge-info', ready: 'badge-warning', ongoing: 'badge-success', ended: '' }[status] || ''
 }

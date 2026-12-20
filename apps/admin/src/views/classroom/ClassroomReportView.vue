@@ -159,7 +159,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { toast } from '@ai-sp/shared'
 import {
   QUESTION_TYPE_MAP, WEAK_KNOWLEDGE_THRESHOLD,
-  loadClassroomState, activityOf, summarizeActivity, buildLearningAnalysis
+  loadClassroomState, activityOf, questionsForReport, summarizeActivity, buildLearningAnalysis
 } from '@ai-sp/shared/classroom'
 
 const route = useRoute()
@@ -187,7 +187,7 @@ const assessmentFallbackParagraphs = [
 const insight = computed(() => activity.value && summary.value.submittedCount ? buildLearningAnalysis(activity.value, summary.value) : null)
 // 录课展示：CCTA演示课堂在全班提交齐全前，按正式报告样式展示标准学情分析；
 // 20名学员全部提交后自动切换为真实作答统计生成的分析。
-const showCctaShowcase = computed(() => !!activity.value && activity.value.id === 'act-20261220-ccta' && summary.value.submittedCount < summary.value.totalStudents)
+const showCctaShowcase = computed(() => !!activity.value && activity.value.id === 'act-20261220-ccta' && questionsForReport(activity.value).length > 0 && summary.value.submittedCount < summary.value.totalStudents)
 const generatedAt = ref('')
 function pct(n) { return `${Math.round((n || 0) * 100)}%` }
 

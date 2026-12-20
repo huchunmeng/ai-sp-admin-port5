@@ -42,7 +42,7 @@
               <span v-if="a.reportSampleId" class="ch-case-code">{{ a.reportSampleId }}</span>
             </div>
             <div class="ch-meta-row">
-              <span><i class="fa-solid fa-layer-group"></i> {{ a.sections.length }} 个小节 · {{ a.questions.length }} 题</span>
+              <span><i class="fa-solid fa-layer-group"></i> {{ sectionsForReport(a).length }} 个小节 · {{ questionsForReport(a).length }} 题</span>
               <span v-if="a.status === 'ongoing' && getOpenSection(a)"><i class="fa-solid fa-lock-open"></i> 当前开放：{{ getOpenSection(a).title }}</span>
               <span v-else-if="a.status === 'ongoing'"><i class="fa-regular fa-clock"></i> 等待教师开放下一小节</span>
               <span v-else-if="a.status === 'ready'"><i class="fa-regular fa-clock"></i> 教师尚未开始课堂</span>
@@ -65,7 +65,7 @@
             <template v-else>
               <div class="ch-wait muted">未参与</div>
             </template>
-            <div v-if="a.status === 'ongoing' && submittedCount(a)" class="ch-progress">已提交 {{ submittedCount(a) }} / {{ a.sections.length }} 小节</div>
+            <div v-if="a.status === 'ongoing' && submittedCount(a)" class="ch-progress">已提交 {{ submittedCount(a) }} / {{ sectionsForReport(a).length }} 小节</div>
           </div>
         </div>
       </div>
@@ -80,7 +80,7 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { getImagingSample, studentTitleOf } from '@ai-sp/shared/imaging'
 import {
-  loadClassroomState, resolveStudent, studentOf, sortedSections, submittedSectionIds
+  loadClassroomState, resolveStudent, studentOf, sortedSections, sectionsForReport, questionsForReport, submittedSectionIds
 } from '@ai-sp/shared/classroom'
 
 const router = useRouter()

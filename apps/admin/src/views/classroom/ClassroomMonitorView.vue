@@ -39,7 +39,7 @@
       <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-user-check"></i></div><div><div class="stat-num">{{ summary.submittedCount }}<span>/ {{ summary.totalStudents }}</span></div><div class="stat-label">已提交学生</div></div></div>
       <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-bullseye"></i></div><div><div class="stat-num">{{ pct(summary.averageAccuracy) }}</div><div class="stat-label">平均正确率</div></div></div>
       <div class="stat-card"><div class="stat-icon purple"><i class="fa-solid fa-star-half-stroke"></i></div><div><div class="stat-num">{{ summary.submittedCount ? summary.averageScore : '—' }}<span v-if="summary.submittedCount">/ {{ summary.maxScore }}</span></div><div class="stat-label">平均得分</div></div></div>
-      <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-layer-group"></i></div><div><div class="stat-num">{{ activity.sections.length }}<span> 个小节</span></div><div class="stat-label">已开放 {{ openOrFinishedCount }} 个</div></div></div>
+      <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-layer-group"></i></div><div><div class="stat-num">{{ orderedSections.length }}<span> 个小节</span></div><div class="stat-label">已开放 {{ openOrFinishedCount }} 个</div></div></div>
     </div>
 
     <div v-show="activeTab !== 'teach'" class="cm-layout" :class="{ 'is-single': activeTab === 'answers' }">
@@ -76,7 +76,7 @@
           <div class="granular-perm">
             <div class="granular-head">
               <div><i class="fa-solid fa-sitemap"></i> 按小节 / 按题目开放修改 <span>可单独勾选；未勾选的已提交内容保持只读</span></div>
-              <span class="granular-count">已开放 {{ editPermissionCount }} / {{ activity.questions.length }} 题</span>
+              <span class="granular-count">已开放 {{ editPermissionCount }} / {{ activeQuestions.length }} 题</span>
             </div>
             <div v-for="(sec, si) in orderedSections" :key="sec.id" class="perm-section">
               <div class="perm-section-head">
@@ -211,7 +211,7 @@
           <div class="quick-row"><span>开始时间</span><b>{{ activity.startedAt || '—' }}</b></div>
           <div class="quick-row"><span>结束时间</span><b>{{ activity.endedAt || '—' }}</b></div>
           <div class="quick-row"><span>学生端入口</span><b>训练端 › 课堂教学</b></div>
-          <div class="quick-row"><span>可修改的已提交题目</span><b>{{ editPermissionCount }} / {{ activity.questions.length }} 题</b></div>
+          <div class="quick-row"><span>可修改的已提交题目</span><b>{{ editPermissionCount }} / {{ activeQuestions.length }} 题</b></div>
           <div class="quick-tip"><i class="fa-solid fa-circle-info"></i> 教师在当前页控制小节开放；学生在训练端刷新页面即可看到最新开放的小节。</div>
           <button class="btn btn-block" @click="router.push({ name: 'classroomReport', params: { id: activity.id } })"><i class="fa-solid fa-chart-pie"></i> 查看课堂学情报告</button>
         </div>
@@ -233,7 +233,7 @@ import { toast, confirm } from '@ai-sp/shared'
 import {
   ACTIVITY_STATUS_TEXT, SECTION_STATUS_TEXT, QUESTION_TYPE_MAP, SUBMIT_MODE_OPTIONS,
   loadClassroomState, saveClassroomState, editableQuestionIdsFor,
-  activityOf, sortedSections, sectionQuestions, summarizeActivity, evaluateSubmission, submittedSectionIds,
+  activityOf, sortedSections, sectionQuestions, questionsForReport, summarizeActivity, evaluateSubmission, submittedSectionIds,
   formatDateTime, nextPendingSection, restartClassroomForDemo
 } from '@ai-sp/shared/classroom'
 import { getImagingSample } from '@ai-sp/shared/imaging'
@@ -258,6 +258,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
 
 const activity = computed(() => state.value ? activityOf(state.value, route.params.id) : null)
 const orderedSections = computed(() => activity.value ? sortedSections(activity.value) : [])
+const activeQuestions = computed(() => activity.value ? questionsForReport(activity.value) : [])
 const summary = computed(() => activity.value ? summarizeActivity(activity.value) : { submittedCount: 0, totalStudents: 0, averageAccuracy: 0, averageScore: 0, maxScore: 0, rows: [] })
 const openSection = computed(() => orderedSections.value.find(s => s.status === 'open') || null)
 const nextSection = computed(() => nextPendingSection(activity.value))
@@ -272,7 +273,7 @@ const boundSamples = computed(() => {
 const editPermissionCount = computed(() => {
   const a = activity.value
   if (!a) return 0
-  if (a.allowEditSubmitted) return a.questions.length
+  if (a.allowEditSubmitted) return activeQuestions.value.length
   return orderedSections.value.reduce((n, sec) => n + editableQuestionIdsFor(a, sec).length, 0)
 })
 function isQuestionEditAllowed(sec, q) {
