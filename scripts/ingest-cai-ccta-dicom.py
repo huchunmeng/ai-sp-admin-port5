@@ -1,6 +1,6 @@
-"""蔡老师提供的两例冠脉 CTA DICOM → Web 题库演示序列
+"""蔡老师提供的三例冠脉 CTA DICOM → Web 题库演示序列
 
-来源：影像报告资源包/蔡老师发的/Case001_Anonymized.zip、Case002_Anonymized.zip
+来源：影像报告资源包/蔡老师发的/Case001_Anonymized.zip、Case002_Anonymized.zip、Case003_Anonymized.zip
 影像已经匿名化；本脚本只读取 zip 内的 DICOM 像素，不修改原压缩包。
 
 产出到 apps/admin/public/data/imaging-samples/<sample>/：
@@ -48,6 +48,15 @@ SAMPLES = {
             ('thick', '2.0 x 2.0 75%', '冠脉CTA 2.0 mm 轴位', '2.0 mm'),
         ],
     },
+    'CCTA-003': {
+        'zip': 'Case003_Anonymized.zip',
+        'series': [
+            ('calcium', 'DS_CaSc  3.0  Sa36  BestDiast 71 % Artificial120', '钙化积分平扫', 'Calcium score'),
+            ('diastole', 'Func  DS_CorCTA  0.75  Bv40  3  BestDiast 70 %', '冠脉CTA 0.75 mm 舒张期', 'Diastole'),
+            ('systole', 'Coro  DS_CorCTA  0.75  Bv40  3  BestSyst 36 %', '冠脉CTA 0.75 mm 收缩期', 'Systole'),
+            ('thick', 'DS_CorCTA  3.0  Bv40  3  BestSyst 36 %', '冠脉CTA 3.0 mm 轴位', '3.0 mm'),
+        ],
+    },
 }
 
 TAGS = ['SeriesInstanceUID', 'SeriesDescription', 'SeriesNumber', 'InstanceNumber',
@@ -59,11 +68,28 @@ def read_entry_header(zf, info):
         return pydicom.dcmread(fh, stop_before_pixels=True, force=True, specific_tags=TAGS)
 
 
+def first_number(value, default=0.0):
+    """DICOM 可给多个窗宽窗位预设；演示图取第一组（血管/软组织窗）。"""
+    if value is None:
+        return default
+    if isinstance(value, (list, tuple)):
+        value = value[0] if value else default
+    elif not isinstance(value, (str, bytes, int, float)):
+        try:
+            value = value[0] if len(value) else default
+        except Exception:
+            return float(value)
+    try:
+        return float(value)
+    except Exception:
+        return default
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--src', required=True, help='包含两个蔡老师 zip 的文件夹')
+    ap.add_argument('--src', required=True, help='包含蔡老师 zip 的文件夹')
     ap.add_argument('--out', required=True, help='影像库根目录（apps/admin/public/data/imaging-samples）')
-    ap.add_argument('--sample', default='', help='只导出指定样本（CCTA-001 / CCTA-002）')
+    ap.add_argument('--sample', default='', help='只导出指定样本（CCTA-001 / CCTA-002 / CCTA-003）')
     args = ap.parse_args()
     src = Path(args.src)
     out_root = Path(args.out)
@@ -91,8 +117,8 @@ def main():
                     'number': str(getattr(ds, 'SeriesNumber', '')),
                     'rows': int(getattr(ds, 'Rows', 0) or 0),
                     'cols': int(getattr(ds, 'Columns', 0) or 0),
-                    'wc': float(getattr(ds, 'WindowCenter', 0) or 0),
-                    'ww': float(getattr(ds, 'WindowWidth', 0) or 0),
+                    'wc': first_number(getattr(ds, 'WindowCenter', 0), 0.0),
+                    'ww': first_number(getattr(ds, 'WindowWidth', 0), 0.0),
                     'files': [],
                 }
             item = by_series[uid]

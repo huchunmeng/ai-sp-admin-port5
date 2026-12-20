@@ -168,44 +168,44 @@
       ],
       "reportSampleIds": [
         "CCTA-001",
-        "CCTA-002"
+        "CCTA-002",
+        "CCTA-003"
       ],
-      "reportSampleId": "CCTA-001",
-      "reportTitle": "冠状动脉CTA · LAD及RCA钙化",
+      "reportSampleId": "CCTA-003",
+      "reportTitle": "冠状动脉CTA · 右冠状动脉钙化",
       "status": "ongoing",
       "submitMode": "section",
       "allowEditSubmitted": false,
       "sections": [
         {
           "id": "act-20261220-ccta-sec1",
-          "title": "第一小节 · 冠脉CTA检查技术与图像评估",
+          "title": "第一小节 · 基础识别",
           "order": 1,
           "status": "open",
           "questionIds": [
             "act-20261220-ccta-q1",
-            "act-20261220-ccta-q2"
+            "act-20261220-ccta-q2",
+            "act-20261220-ccta-q3"
           ]
         },
         {
           "id": "act-20261220-ccta-sec2",
-          "title": "第二小节 · 钙化积分与受累血管识别",
+          "title": "第二小节 · 斑块定性",
           "order": 2,
           "status": "pending",
           "questionIds": [
-            "act-20261220-ccta-q3",
             "act-20261220-ccta-q4",
             "act-20261220-ccta-q5"
           ]
         },
         {
           "id": "act-20261220-ccta-sec3",
-          "title": "第三小节 · 诊断意见与报告书写",
+          "title": "第三小节 · 狭窄定量",
           "order": 3,
           "status": "pending",
           "questionIds": [
             "act-20261220-ccta-q6",
-            "act-20261220-ccta-q7",
-            "act-20261220-ccta-q8"
+            "act-20261220-ccta-q7"
           ]
         }
       ],
@@ -214,118 +214,132 @@
           "id": "act-20261220-ccta-q1",
           "type": "single",
           "score": 10,
-          "knowledgePoint": "冠脉CTA检查技术",
-          "stem": "冠状动脉CTA检查中，为减少心脏搏动造成的运动伪影，常采用的关键技术是？",
+          "knowledgePoint": "冠状动脉解剖定位",
+          "stem": "图中①所示血管是？",
           "options": [
             {
               "key": "A",
-              "text": "心电门控技术"
+              "text": "左主干（LM）"
             },
             {
               "key": "B",
-              "text": "经颅多普勒超声"
+              "text": "左前降支（LAD）"
             },
             {
               "key": "C",
-              "text": "腹部超声造影"
+              "text": "左回旋支（LCX）"
             },
             {
               "key": "D",
-              "text": "肺功能检查"
+              "text": "右冠状动脉（RCA）"
             }
           ],
-          "answer": "A",
-          "analysis": "心电门控可使图像采集与心动周期同步，从而减少冠状动脉运动伪影；检查时通常还会配合屏气、对比剂注射和多期相重建。"
+          "answer": "B",
+          "analysis": "题图标注①所示为左前降支（LAD）。左主干发出左前降支与左回旋支；右冠状动脉发自右冠窦。"
         },
         {
           "id": "act-20261220-ccta-q2",
-          "type": "multiple",
+          "type": "single",
           "score": 10,
-          "knowledgePoint": "冠脉CTA图像评估",
-          "stem": "在冠脉CTA影像评估和报告书写中，通常应重点关注哪些内容？",
+          "knowledgePoint": "冠状动脉解剖定位",
+          "stem": "观察该患者冠状动脉CTA图像，判断其冠状动脉优势型。",
           "options": [
             {
               "key": "A",
-              "text": "冠状动脉起源、走行及优势型"
+              "text": "右优势型"
             },
             {
               "key": "B",
-              "text": "管壁有无钙化斑块及非钙化斑块"
+              "text": "左优势型"
             },
             {
               "key": "C",
-              "text": "管腔有无狭窄及其程度"
+              "text": "均衡型"
             },
             {
               "key": "D",
-              "text": "心肌、心脏及邻近大血管情况"
-            },
-            {
-              "key": "E",
-              "text": "患者职业暴露史"
+              "text": "无法判断"
             }
           ],
-          "answer": [
-            "A",
-            "B",
-            "C",
-            "D"
-          ],
-          "analysis": "冠脉CTA评估包括冠状动脉起源与走行、斑块性质与负荷、管腔狭窄程度，以及心腔、心肌和邻近大血管情况；职业暴露史属于病史采集内容。"
+          "answer": "A",
+          "analysis": "该患者后降支及左室后支由右冠状动脉发出，呈右优势型。"
         },
         {
           "id": "act-20261220-ccta-q3",
           "type": "single",
-          "score": 15,
-          "knowledgePoint": "钙化积分与风险分层",
-          "stem": "病例一（CCTA-001，85岁男性）的冠状动脉钙化积分结果，下列哪项正确？",
+          "score": 10,
+          "knowledgePoint": "冠状动脉解剖定位",
+          "stem": "如果病变位于第一对角支开口近侧的LAD，该病变属于哪一段？",
           "options": [
             {
               "key": "A",
-              "text": "LAD 51.27分、RCA 85.61分，总积分136.88分，属中度钙化"
+              "text": "近段LAD"
             },
             {
               "key": "B",
-              "text": "仅RCA钙化，总积分85.61分，属轻度钙化"
+              "text": "中段LAD"
             },
             {
               "key": "C",
-              "text": "LAD 159.51分、LCX 4.53分，总积分204.40分，属中度钙化"
+              "text": "远段LAD"
             },
             {
               "key": "D",
-              "text": "LAD、LCX、RCA均无钙化"
+              "text": "左主干"
             }
           ],
           "answer": "A",
-          "analysis": "病例一LAD钙化积分51.27分（轻度）、RCA钙化积分85.61分（轻度），总积分136.88分，属中度钙化；LM及LCX为0分。C项为病例二的结果。"
+          "analysis": "按本课程分段口径，位于第一对角支开口近侧的LAD病变属于近段LAD。"
         },
         {
           "id": "act-20261220-ccta-q4",
-          "type": "multiple",
-          "score": 10,
-          "knowledgePoint": "钙化积分与风险分层",
-          "stem": "关于病例二（CCTA-002，51岁男性）的钙化积分结果，下列哪些正确？",
+          "type": "single",
+          "score": 15,
+          "knowledgePoint": "斑块性质判断",
+          "stem": "观察给出的冠状动脉CTA图像，判断箭头所示病变属于哪种斑块？",
           "options": [
             {
               "key": "A",
-              "text": "LAD 159.51分，中度钙化"
+              "text": "钙化斑块（Calcified plaque）"
             },
             {
               "key": "B",
-              "text": "LCX 4.53分，极少钙化"
+              "text": "非钙化斑块（Non-calcified plaque）"
             },
             {
               "key": "C",
-              "text": "RCA 40.36分，轻度钙化"
+              "text": "混合斑块（Mixed plaque）"
             },
             {
               "key": "D",
-              "text": "LM 0分，无钙化"
+              "text": "冠状动脉支架内再狭窄"
+            }
+          ],
+          "answer": "C",
+          "analysis": "箭头所示病变同时含有钙化成分与非钙化成分，属于混合斑块。"
+        },
+        {
+          "id": "act-20261220-ccta-q5",
+          "type": "multiple",
+          "score": 15,
+          "knowledgePoint": "斑块性质判断",
+          "stem": "观察给出的冠状动脉CTA图像，你发现了哪些高危斑块的影像学特征？",
+          "options": [
+            {
+              "key": "A",
+              "text": "低衰减斑块（Low-attenuation plaque）"
             },
             {
-              "key": "E",
-              "text": "总积分204.40分，属重度钙化"
+              "key": "B",
+              "text": "正性重构（Positive remodeling）"
+            },
+            {
+              "key": "C",
+              "text": "点状钙化（Spotty calcification）"
+            },
+            {
+              "key": "D",
+              "text": "餐巾环征（Napkin-ring sign）"
             }
           ],
           "answer": [
@@ -334,76 +348,66 @@
             "C",
             "D"
           ],
-          "analysis": "病例二LAD、LCX、RCA分别呈中度、极少、轻度钙化，LM无钙化；总积分204.40分，属中度钙化，E项错误。"
-        },
-        {
-          "id": "act-20261220-ccta-q5",
-          "type": "fill",
-          "score": 10,
-          "knowledgePoint": "钙化积分与血管定位",
-          "stem": "病例二（CCTA-002）钙化积分最高、达中度钙化的冠状动脉是____。",
-          "answer": "左前降支（LAD）",
-          "acceptAnswers": [
-            "左前降支（LAD）",
-            "左前降支(LAD)",
-            "左前降支",
-            "前降支",
-            "LAD"
-          ],
-          "analysis": "病例二LAD钙化积分159.51分，为中度钙化，是积分最高、钙化最明显的冠状动脉。"
+          "analysis": "低衰减斑块、正性重构、点状钙化及餐巾环征均为冠状动脉CTA高危斑块征象，本题均为阳性。"
         },
         {
           "id": "act-20261220-ccta-q6",
-          "type": "judge",
-          "score": 5,
-          "knowledgePoint": "钙化程度判断",
-          "stem": "判断题：病例一与病例二的冠状动脉总钙化积分均属中度钙化，且两例的左主干（LM）钙化积分均为0分。",
-          "answer": true,
-          "analysis": "病例一总积分136.88分、病例二总积分204.40分，均属中度钙化；两例LM均为0分。"
+          "type": "single",
+          "score": 15,
+          "knowledgePoint": "狭窄程度分级",
+          "stem": "冠状动脉某处直径狭窄率为65%，按照本课程采用的分级标准，应归入哪一级？",
+          "options": [
+            {
+              "key": "A",
+              "text": "轻度狭窄"
+            },
+            {
+              "key": "B",
+              "text": "中度狭窄"
+            },
+            {
+              "key": "C",
+              "text": "重度狭窄"
+            },
+            {
+              "key": "D",
+              "text": "闭塞"
+            }
+          ],
+          "answer": "B",
+          "analysis": "按本课程分级标准，直径狭窄率50%–69%为中度狭窄，故65%归入中度狭窄。"
         },
         {
           "id": "act-20261220-ccta-q7",
-          "type": "short",
-          "score": 15,
-          "knowledgePoint": "冠脉钙化的临床意义",
-          "stem": "请简述冠状动脉钙化积分对冠脉CTA判读的临床意义（至少两点）。",
-          "answer": "钙化积分可反映冠状动脉粥样硬化的钙化负荷，辅助风险分层；提示钙化累及的部位和程度；但钙化积分不能直接等同于管腔狭窄程度，仍需结合冠脉CTA增强图像、薄层及多平面重组等综合评估。",
-          "keywords": [
-            "钙化负荷",
-            "粥样硬化",
-            "风险分层",
-            "危险分层",
-            "管腔狭窄",
-            "多平面重组",
-            "不能直接"
-          ],
-          "minKeywords": 2,
-          "analysis": "可从钙化负荷/风险分层、受累血管提示、以及不能替代管腔狭窄评估等方面回答。"
-        },
-        {
-          "id": "act-20261220-ccta-q8",
-          "type": "report",
+          "type": "single",
           "score": 25,
-          "knowledgePoint": "诊断意见与报告书写",
-          "stem": "请根据两例冠脉CTA钙化积分结果，分别写出病例一、病例二的诊断意见要点（包括主要受累血管、钙化程度及进一步建议）。",
-          "answer": "病例一（CCTA-001）：左前降支及右冠状动脉钙化，总钙化积分136.88分，属中度钙化，符合冠状动脉粥样硬化；建议结合冠脉CTA薄层及多平面重组图像进一步评估管腔。病例二（CCTA-002）：左前降支、左回旋支及右冠状动脉多发钙化，以左前降支为著，总钙化积分204.40分，属中度钙化，符合冠状动脉粥样硬化；建议结合临床及冠脉CTA管腔影像进一步评估。",
-          "keywords": [
-            "左前降支",
-            "LAD",
-            "右冠状动脉",
-            "RCA",
-            "136.88",
-            "204.40",
-            "中度钙化",
-            "冠状动脉粥样硬化"
+          "knowledgePoint": "狭窄程度分级",
+          "stem": "患者冠状动脉CTA经人工测量：参考管腔直径3.0 mm，最小管腔直径0.9 mm。AI辅助诊断系统报告：该处为轻度狭窄。请问AI的诊断结果是否正确？",
+          "options": [
+            {
+              "key": "A",
+              "text": "正确，属于轻度狭窄"
+            },
+            {
+              "key": "B",
+              "text": "不正确，属于中度狭窄"
+            },
+            {
+              "key": "C",
+              "text": "不正确，属于重度狭窄"
+            },
+            {
+              "key": "D",
+              "text": "无法判断，需要重新测量"
+            }
           ],
-          "minKeywords": 4,
-          "analysis": "两例均应写明受累血管、总钙化积分及钙化程度，并建议结合薄层/多平面重组或临床进一步评估管腔狭窄；病例一主要累及LAD、RCA，病例二累及LAD、LCX、RCA且以LAD为著。"
+          "answer": "C",
+          "analysis": "直径狭窄率=（参考管腔直径−最小管腔直径）÷参考管腔直径×100%=（3.0−0.9）÷3.0×100%=70%，属于重度狭窄；AI报告“轻度”不正确，应选C。"
         }
       ],
       "submissions": {},
       "createdAt": "2026-12-20 12:00",
-      "updatedAt": "2026-12-20 12:00",
+      "updatedAt": "2026-12-20 14:00",
       "startedAt": "2026-12-20 12:00",
       "endedAt": null,
       "currentSectionId": "act-20261220-ccta-sec1"

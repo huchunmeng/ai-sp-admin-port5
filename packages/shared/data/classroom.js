@@ -655,6 +655,87 @@ function buildCctaQuestionSet(prefix) {
   ]
 }
 
+// 2026-12-20 更新《题目设置-教创新赛》：3个小节、7题
+function buildCctaCompetitionQuestionSet(prefix) {
+  const p = (n) => `${prefix}-q${n}`
+  return [
+    {
+      id: p(1), type: 'single', score: 10, knowledgePoint: '冠状动脉解剖定位',
+      stem: '图中①所示血管是？',
+      options: [
+        { key: 'A', text: '左主干（LM）' }, { key: 'B', text: '左前降支（LAD）' },
+        { key: 'C', text: '左回旋支（LCX）' }, { key: 'D', text: '右冠状动脉（RCA）' }
+      ],
+      answer: 'B',
+      analysis: '题图标注①所示为左前降支（LAD）。左主干发出左前降支与左回旋支；右冠状动脉发自右冠窦。'
+    },
+    {
+      id: p(2), type: 'single', score: 10, knowledgePoint: '冠状动脉解剖定位',
+      stem: '观察该患者冠状动脉CTA图像，判断其冠状动脉优势型。',
+      options: [
+        { key: 'A', text: '右优势型' }, { key: 'B', text: '左优势型' },
+        { key: 'C', text: '均衡型' }, { key: 'D', text: '无法判断' }
+      ],
+      answer: 'A',
+      analysis: '该患者后降支及左室后支由右冠状动脉发出，呈右优势型。'
+    },
+    {
+      id: p(3), type: 'single', score: 10, knowledgePoint: '冠状动脉解剖定位',
+      stem: '如果病变位于第一对角支开口近侧的LAD，该病变属于哪一段？',
+      options: [
+        { key: 'A', text: '近段LAD' }, { key: 'B', text: '中段LAD' },
+        { key: 'C', text: '远段LAD' }, { key: 'D', text: '左主干' }
+      ],
+      answer: 'A',
+      analysis: '按本课程分段口径，位于第一对角支开口近侧的LAD病变属于近段LAD。'
+    },
+    {
+      id: p(4), type: 'single', score: 15, knowledgePoint: '斑块性质判断',
+      stem: '观察给出的冠状动脉CTA图像，判断箭头所示病变属于哪种斑块？',
+      options: [
+        { key: 'A', text: '钙化斑块（Calcified plaque）' },
+        { key: 'B', text: '非钙化斑块（Non-calcified plaque）' },
+        { key: 'C', text: '混合斑块（Mixed plaque）' },
+        { key: 'D', text: '冠状动脉支架内再狭窄' }
+      ],
+      answer: 'C',
+      analysis: '箭头所示病变同时含有钙化成分与非钙化成分，属于混合斑块。'
+    },
+    {
+      id: p(5), type: 'multiple', score: 15, knowledgePoint: '斑块性质判断',
+      stem: '观察给出的冠状动脉CTA图像，你发现了哪些高危斑块的影像学特征？',
+      options: [
+        { key: 'A', text: '低衰减斑块（Low-attenuation plaque）' },
+        { key: 'B', text: '正性重构（Positive remodeling）' },
+        { key: 'C', text: '点状钙化（Spotty calcification）' },
+        { key: 'D', text: '餐巾环征（Napkin-ring sign）' }
+      ],
+      answer: ['A', 'B', 'C', 'D'],
+      analysis: '低衰减斑块、正性重构、点状钙化及餐巾环征均为冠状动脉CTA高危斑块征象，本题均为阳性。'
+    },
+    {
+      id: p(6), type: 'single', score: 15, knowledgePoint: '狭窄程度分级',
+      stem: '冠状动脉某处直径狭窄率为65%，按照本课程采用的分级标准，应归入哪一级？',
+      options: [
+        { key: 'A', text: '轻度狭窄' }, { key: 'B', text: '中度狭窄' },
+        { key: 'C', text: '重度狭窄' }, { key: 'D', text: '闭塞' }
+      ],
+      answer: 'B',
+      analysis: '按本课程分级标准，直径狭窄率50%–69%为中度狭窄，故65%归入中度狭窄。'
+    },
+    {
+      id: p(7), type: 'single', score: 25, knowledgePoint: '狭窄程度分级',
+      stem: '患者冠状动脉CTA经人工测量：参考管腔直径3.0 mm，最小管腔直径0.9 mm。AI辅助诊断系统报告：该处为轻度狭窄。请问AI的诊断结果是否正确？',
+      options: [
+        { key: 'A', text: '正确，属于轻度狭窄' }, { key: 'B', text: '不正确，属于中度狭窄' },
+        { key: 'C', text: '不正确，属于重度狭窄' }, { key: 'D', text: '无法判断，需要重新测量' }
+      ],
+      answer: 'C',
+      analysis: '直径狭窄率=（参考管腔直径−最小管腔直径）÷参考管腔直径×100%=（3.0−0.9）÷3.0×100%=70%，属于重度狭窄；AI报告“轻度”不正确，应选C。'
+    }
+  ]
+}
+
 // 学员目录：供「添加参课学员」弹窗检索、筛选使用；前 20 人与演示课堂的默认学员一致。
 const SEED_STUDENT_NAMES = ['徐晨慧', '张梓墨', '李思远', '王可欣', '陈一鸣', '刘雨桐', '赵子涵', '周星辰', '吴佳宁', '郑晨曦', '孙嘉怡', '林浩然', '郭雨晨', '何欣怡', '高子轩', '马思雨', '罗文博', '梁语桐', '宋知远', '唐心怡']
 const EXTRA_STUDENT_NAMES = ['赵文博', '钱雨欣', '孙铭泽', '李佳琪', '周雅静', '吴俊杰', '徐欣怡', '胡志远', '沈思琪', '陆子涵']
@@ -692,12 +773,15 @@ function buildSeed() {
 
   // 蔡老师补充的两例冠脉CTA：独立的课堂教学活动，课程内容与两道影像对应
   const cctaId = 'act-20261220-ccta'
-  const ccta = makeActivity(cctaId, '冠状动脉CTA读片 · 课堂教学', 'CCTA-001', '冠状动脉CTA · LAD及RCA钙化', 'ongoing', ['open', 'pending', 'pending'], `${cctaId}-sec1`, '2026-12-20 12:00', null, '2026-12-20 12:00', '2026-12-20 12:00')
-  ccta.reportSampleIds = ['CCTA-001', 'CCTA-002']
-  ccta.questions = buildCctaQuestionSet(cctaId)
-  ccta.sections[0].title = '第一小节 · 冠脉CTA检查技术与图像评估'
-  ccta.sections[1].title = '第二小节 · 钙化积分与受累血管识别'
-  ccta.sections[2].title = '第三小节 · 诊断意见与报告书写'
+  const ccta = makeActivity(cctaId, '冠状动脉CTA读片 · 课堂教学', 'CCTA-003', '冠状动脉CTA · 右冠状动脉钙化', 'ongoing', ['open', 'pending', 'pending'], `${cctaId}-sec1`, '2026-12-20 12:00', null, '2026-12-20 12:00', '2026-12-20 14:00')
+  ccta.reportSampleIds = ['CCTA-001', 'CCTA-002', 'CCTA-003']
+  ccta.questions = buildCctaCompetitionQuestionSet(cctaId)
+  ccta.sections[0].title = '第一小节 · 基础识别'
+  ccta.sections[1].title = '第二小节 · 斑块定性'
+  ccta.sections[2].title = '第三小节 · 狭窄定量'
+  ccta.sections[0].questionIds = [`${cctaId}-q1`, `${cctaId}-q2`, `${cctaId}-q3`]
+  ccta.sections[1].questionIds = [`${cctaId}-q4`, `${cctaId}-q5`]
+  ccta.sections[2].questionIds = [`${cctaId}-q6`, `${cctaId}-q7`]
 
   const qs = ended.questions
   const shortGood = '右肺下叶后底段紧贴膈面团块，边界较清，增强可见源自胸主动脉的体循环供血动脉，符合肺隔离症。'
