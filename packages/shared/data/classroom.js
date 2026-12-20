@@ -826,6 +826,53 @@ export const STUDENT_DIRECTORY = [
   })
 ]
 
+/**
+ * CCTA 演示课堂的阶段性作答样例：20 名学员都有第一小节提交，
+ * 其中 7 人已提交两节、10 人三节全交，3 人尚未进入下一节；
+ * 各知识点正确率、个人得分/薄弱点和逐题统计都来自真实判分函数。
+ */
+function applyCctaDemoSubmissions(activity, members) {
+  const q = activity.questions
+  const secs = activity.sections
+  const progressBy = [3, 2, 3, 1, 2, 3, 3, 2, 1, 3, 2, 3, 3, 1, 2, 3, 2, 3, 2, 3]
+  const wrong1 = { 7: 'A', 16: 'D' }
+  const wrong2 = { 4: 'B', 18: 'D' }
+  const wrong3 = { 3: 'B', 8: 'C', 14: 'B' }
+  const wrong4 = { 5: 'A', 19: 'B' }
+  const wrong6 = { 12: 'C' }
+  const wrong7 = { 9: 'B', 17: 'A' }
+  const q5Picks = ['ABCD', 'ABC', 'ABD', 'AC', 'BCD', 'ABCD', 'AB', 'ABC', 'ABD', 'BCD', 'ABCD', 'ABC', 'A', 'ABCD', 'AC', 'BCD', 'ABCD', 'ABC', 'ABD', 'ABCD']
+  const pad = n => String(n).padStart(2, '0')
+  const stamp = (h, m) => `2026-12-20 ${h}:${pad(m)}`
+  for (let i = 0; i < members.length; i++) {
+    const progress = progressBy[i] || 1
+    const answers = {}
+    answers[q[0].id] = wrong1[i] || 'B'
+    answers[q[1].id] = wrong2[i] || 'A'
+    answers[q[2].id] = wrong3[i] || 'A'
+    if (progress >= 2) {
+      answers[q[3].id] = wrong4[i] || 'C'
+      answers[q[4].id] = q5Picks[i].split('')
+    }
+    if (progress >= 3) {
+      answers[q[5].id] = wrong6[i] || 'B'
+      answers[q[6].id] = wrong7[i] || 'C'
+    }
+    const times = {}
+    if (progress >= 1) times[secs[0].id] = stamp('16', 10 + i)
+    if (progress >= 2) times[secs[1].id] = stamp('17', 5 + i)
+    if (progress >= 3) times[secs[2].id] = stamp('18', 2 + i)
+    const sid = members[i].id
+    activity.submissions[sid] = {
+      studentId: sid,
+      answers,
+      sectionSubmittedAt: times,
+      startedAt: '2026-12-20 16:04',
+      submittedAt: Object.values(times).pop() || '2026-12-20 16:04'
+    }
+  }
+}
+
 function buildSeed() {
   const members = STUDENT_DIRECTORY.slice(0, 20).map(m => ({ ...m }))
 
@@ -848,7 +895,7 @@ function buildSeed() {
 
   // 蔡老师补充的三例冠脉CTA：教创新赛7题对应 CCTA-002；CCTA-001 / CCTA-003 目前只上传影像
   const cctaId = 'act-20261220-ccta'
-  const ccta = makeActivity(cctaId, '冠状动脉CTA读片 · 课堂教学', 'CCTA-002', '冠状动脉CTA · LAD为主多发钙化', 'ongoing', ['open', 'pending', 'pending'], `${cctaId}-sec1`, '2026-12-20 12:00', null, '2026-12-20 12:00', '2026-12-20 15:15')
+  const ccta = makeActivity(cctaId, '冠状动脉CTA读片 · 课堂教学', 'CCTA-002', '冠状动脉CTA · LAD为主多发钙化', 'ongoing', ['closed', 'closed', 'open'], `${cctaId}-sec3`, '2026-12-20 16:00', null, '2026-12-20 16:00', '2026-12-20 18:40')
   ccta.reportSampleIds = ['CCTA-001', 'CCTA-002', 'CCTA-003']
   ccta.questions = buildCctaCompetitionQuestionSet(cctaId).map(q => ({ ...q, reportSampleId: 'CCTA-002' }))
   ccta.sections[0].title = '第一小节 · 基础识别'
@@ -857,6 +904,7 @@ function buildSeed() {
   ccta.sections[0].questionIds = [`${cctaId}-q1`, `${cctaId}-q2`, `${cctaId}-q3`]
   ccta.sections[1].questionIds = [`${cctaId}-q4`, `${cctaId}-q5`]
   ccta.sections[2].questionIds = [`${cctaId}-q6`, `${cctaId}-q7`]
+  applyCctaDemoSubmissions(ccta, members)
 
   const qs = ended.questions
   const shortGood = '右肺下叶后底段紧贴膈面团块，边界较清，增强可见源自胸主动脉的体循环供血动脉，符合肺隔离症。'

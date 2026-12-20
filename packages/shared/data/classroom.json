@@ -181,7 +181,7 @@
           "id": "act-20261220-ccta-sec1",
           "title": "第一小节 · 基础识别",
           "order": 1,
-          "status": "open",
+          "status": "closed",
           "questionIds": [
             "act-20261220-ccta-q1",
             "act-20261220-ccta-q2",
@@ -193,7 +193,7 @@
           "id": "act-20261220-ccta-sec2",
           "title": "第二小节 · 斑块定性",
           "order": 2,
-          "status": "pending",
+          "status": "closed",
           "questionIds": [
             "act-20261220-ccta-q4",
             "act-20261220-ccta-q5"
@@ -204,7 +204,7 @@
           "id": "act-20261220-ccta-sec3",
           "title": "第三小节 · 狭窄定量",
           "order": 3,
-          "status": "pending",
+          "status": "open",
           "questionIds": [
             "act-20261220-ccta-q6",
             "act-20261220-ccta-q7"
@@ -416,12 +416,423 @@
           "reportSampleId": "CCTA-002"
         }
       ],
-      "submissions": {},
-      "createdAt": "2026-12-20 12:00",
-      "updatedAt": "2026-12-20 15:15",
-      "startedAt": "2026-12-20 12:00",
+      "submissions": {
+        "stu-001": {
+          "studentId": "stu-001",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "act-20261220-ccta-q6": "B",
+            "act-20261220-ccta-q7": "C"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:10",
+            "act-20261220-ccta-sec2": "2026-12-20 17:05",
+            "act-20261220-ccta-sec3": "2026-12-20 18:02"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 18:02"
+        },
+        "stu-002": {
+          "studentId": "stu-002",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:11",
+            "act-20261220-ccta-sec2": "2026-12-20 17:06"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 17:06"
+        },
+        "stu-003": {
+          "studentId": "stu-003",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "A",
+              "B",
+              "D"
+            ],
+            "act-20261220-ccta-q6": "B",
+            "act-20261220-ccta-q7": "C"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:12",
+            "act-20261220-ccta-sec2": "2026-12-20 17:07",
+            "act-20261220-ccta-sec3": "2026-12-20 18:04"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 18:04"
+        },
+        "stu-004": {
+          "studentId": "stu-004",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "B"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:13"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 16:13"
+        },
+        "stu-005": {
+          "studentId": "stu-005",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "B",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:14",
+            "act-20261220-ccta-sec2": "2026-12-20 17:09"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 17:09"
+        },
+        "stu-006": {
+          "studentId": "stu-006",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "A",
+            "act-20261220-ccta-q5": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "act-20261220-ccta-q6": "B",
+            "act-20261220-ccta-q7": "C"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:15",
+            "act-20261220-ccta-sec2": "2026-12-20 17:10",
+            "act-20261220-ccta-sec3": "2026-12-20 18:07"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 18:07"
+        },
+        "stu-007": {
+          "studentId": "stu-007",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "A",
+              "B"
+            ],
+            "act-20261220-ccta-q6": "B",
+            "act-20261220-ccta-q7": "C"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:16",
+            "act-20261220-ccta-sec2": "2026-12-20 17:11",
+            "act-20261220-ccta-sec3": "2026-12-20 18:08"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 18:08"
+        },
+        "stu-008": {
+          "studentId": "stu-008",
+          "answers": {
+            "act-20261220-ccta-q1": "A",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:17",
+            "act-20261220-ccta-sec2": "2026-12-20 17:12"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 17:12"
+        },
+        "stu-009": {
+          "studentId": "stu-009",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "C"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:18"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 16:18"
+        },
+        "stu-010": {
+          "studentId": "stu-010",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "B",
+              "C",
+              "D"
+            ],
+            "act-20261220-ccta-q6": "B",
+            "act-20261220-ccta-q7": "B"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:19",
+            "act-20261220-ccta-sec2": "2026-12-20 17:14",
+            "act-20261220-ccta-sec3": "2026-12-20 18:11"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 18:11"
+        },
+        "stu-011": {
+          "studentId": "stu-011",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:20",
+            "act-20261220-ccta-sec2": "2026-12-20 17:15"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 17:15"
+        },
+        "stu-012": {
+          "studentId": "stu-012",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "A",
+              "B",
+              "C"
+            ],
+            "act-20261220-ccta-q6": "B",
+            "act-20261220-ccta-q7": "C"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:21",
+            "act-20261220-ccta-sec2": "2026-12-20 17:16",
+            "act-20261220-ccta-sec3": "2026-12-20 18:13"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 18:13"
+        },
+        "stu-013": {
+          "studentId": "stu-013",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "A"
+            ],
+            "act-20261220-ccta-q6": "C",
+            "act-20261220-ccta-q7": "C"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:22",
+            "act-20261220-ccta-sec2": "2026-12-20 17:17",
+            "act-20261220-ccta-sec3": "2026-12-20 18:14"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 18:14"
+        },
+        "stu-014": {
+          "studentId": "stu-014",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:23"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 16:23"
+        },
+        "stu-015": {
+          "studentId": "stu-015",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "B",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "A",
+              "C"
+            ]
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:24",
+            "act-20261220-ccta-sec2": "2026-12-20 17:19"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 17:19"
+        },
+        "stu-016": {
+          "studentId": "stu-016",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "B",
+              "C",
+              "D"
+            ],
+            "act-20261220-ccta-q6": "B",
+            "act-20261220-ccta-q7": "C"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:25",
+            "act-20261220-ccta-sec2": "2026-12-20 17:20",
+            "act-20261220-ccta-sec3": "2026-12-20 18:17"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 18:17"
+        },
+        "stu-017": {
+          "studentId": "stu-017",
+          "answers": {
+            "act-20261220-ccta-q1": "D",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:26",
+            "act-20261220-ccta-sec2": "2026-12-20 17:21"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 17:21"
+        },
+        "stu-018": {
+          "studentId": "stu-018",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "A",
+              "B",
+              "C"
+            ],
+            "act-20261220-ccta-q6": "B",
+            "act-20261220-ccta-q7": "A"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:27",
+            "act-20261220-ccta-sec2": "2026-12-20 17:22",
+            "act-20261220-ccta-sec3": "2026-12-20 18:19"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 18:19"
+        },
+        "stu-019": {
+          "studentId": "stu-019",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "D",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "C",
+            "act-20261220-ccta-q5": [
+              "A",
+              "B",
+              "D"
+            ]
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:28",
+            "act-20261220-ccta-sec2": "2026-12-20 17:23"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 17:23"
+        },
+        "stu-020": {
+          "studentId": "stu-020",
+          "answers": {
+            "act-20261220-ccta-q1": "B",
+            "act-20261220-ccta-q2": "A",
+            "act-20261220-ccta-q3": "A",
+            "act-20261220-ccta-q4": "B",
+            "act-20261220-ccta-q5": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "act-20261220-ccta-q6": "B",
+            "act-20261220-ccta-q7": "C"
+          },
+          "sectionSubmittedAt": {
+            "act-20261220-ccta-sec1": "2026-12-20 16:29",
+            "act-20261220-ccta-sec2": "2026-12-20 17:24",
+            "act-20261220-ccta-sec3": "2026-12-20 18:21"
+          },
+          "startedAt": "2026-12-20 16:04",
+          "submittedAt": "2026-12-20 18:21"
+        }
+      },
+      "createdAt": "2026-12-20 16:00",
+      "updatedAt": "2026-12-20 18:40",
+      "startedAt": "2026-12-20 16:00",
       "endedAt": null,
-      "currentSectionId": "act-20261220-ccta-sec1"
+      "currentSectionId": "act-20261220-ccta-sec3"
     },
     {
       "id": "act-20261218-live",
