@@ -16,7 +16,7 @@
       </div>
       <div class="cm-top-actions">
         <button class="btn" @click="router.push({ name: 'classroomReport', params: { id: activity.id } })"><i class="fa-solid fa-chart-pie"></i> 学情报告</button>
-        <button v-if="activity.status === 'ended'" class="btn btn-primary" @click="restartDemo"><i class="fa-solid fa-rotate-left"></i> 重新演示</button>
+        <button v-if="activity.status === 'ended'" class="btn btn-primary" @click="restartDemo"><i class="fa-solid fa-rotate-left"></i> 重启</button>
         <button v-if="activity.status === 'ongoing'" class="btn btn-danger" @click="endClass"><i class="fa-solid fa-flag-checkered"></i> 结束课堂</button>
       </div>
     </div>
@@ -396,11 +396,11 @@ async function endClass() {
   })
 }
 async function restartDemo() {
-  const ok = await confirm('确定重新演示吗？将清空本次课堂的全部学员作答和提交进度，并恢复为第一小节重新开放；题目、学员和影像设置保留。')
+  const ok = await confirm('确定重启吗？将清空本次课堂的全部学员作答和提交进度，并恢复为第一小节重新开放；题目、学员和影像设置保留。')
   if (!ok) return
   await apply(async (a) => {
     restartClassroomForDemo(a)
-    toast.show('已重置：第一小节已重新开放，可再次演示', 'success')
+    toast.show('已重启：第一小节已重新开放，可开始新一轮课堂', 'success')
   })
   activeTab.value = 'control'
 }

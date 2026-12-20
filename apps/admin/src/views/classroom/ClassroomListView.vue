@@ -88,7 +88,7 @@
                   <button v-if="a.status === 'ongoing' || a.status === 'ended'" class="btn btn-sm btn-primary" @click="router.push({ name: 'classroomMonitor', params: { id: a.id } })">课堂管理</button>
                   <button v-if="a.status !== 'draft'" class="btn btn-sm" @click="router.push({ name: 'classroomMonitor', params: { id: a.id }, query: { tab: 'teach' } })"><i class="fa-solid fa-chalkboard-user"></i> 投屏示教</button>
                   <button v-if="a.status === 'ongoing' || a.status === 'ended'" class="btn btn-sm" @click="router.push({ name: 'classroomReport', params: { id: a.id } })">学情报告</button>
-                  <button v-if="a.status === 'ended'" class="btn btn-sm btn-primary" @click="restartDemoActivity(a)"><i class="fa-solid fa-rotate-left"></i> 重新演示</button>
+                  <button v-if="a.status === 'ended'" class="btn btn-sm btn-primary" @click="restartDemoActivity(a)"><i class="fa-solid fa-rotate-left"></i> 重启</button>
                   <button v-if="a.status === 'draft' || a.status === 'ready'" class="btn btn-sm btn-danger" @click="removeActivity(a)">删除</button>
                 </div>
               </td>
@@ -167,7 +167,7 @@ async function startActivity(a) {
 }
 
 async function restartDemoActivity(a) {
-  const ok = await confirm(`确定重新演示「${a.title}」吗？将清空本次课堂的学员作答和提交进度，并恢复为第一小节重新开放；题目、学员和影像设置保留。`)
+  const ok = await confirm(`确定重启「${a.title}」吗？将清空本次课堂的学员作答和提交进度，并恢复为第一小节重新开放；题目、学员和影像设置保留。`)
   if (!ok) return
   const fresh = await loadClassroomState({ force: true })
   const target = fresh.activities.find(x => x.id === a.id)
@@ -175,7 +175,7 @@ async function restartDemoActivity(a) {
   restartClassroomForDemo(target)
   await saveClassroomState(fresh)
   state.value = fresh
-  toast.show('已重置：第一小节已重新开放，可再次演示', 'success')
+  toast.show('已重启：第一小节已重新开放，可开始新一轮课堂', 'success')
   router.push({ name: 'classroomMonitor', params: { id: target.id } })
 }
 
