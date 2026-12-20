@@ -83,8 +83,8 @@ export function sectionsForReport(activity, reportSampleId = activity?.reportSam
 export function questionsForReport(activity, reportSampleId = activity?.reportSampleId) {
   return (activity?.questions || []).filter(q => !q.reportSampleId || q.reportSampleId === reportSampleId)
 }
-export function sortedSections(activity) {
-  return sectionsForReport(activity).slice().sort((a, b) => (a.order || 0) - (b.order || 0))
+export function sortedSections(activity, reportSampleId = activity?.reportSampleId) {
+  return sectionsForReport(activity, reportSampleId).slice().sort((a, b) => (a.order || 0) - (b.order || 0))
 }
 export function sectionQuestions(activity, section) {
   const ids = section.questionIds || []

@@ -60,7 +60,7 @@
           <div class="ce-card-head">
             <h3>绑定影像报告题目</h3>
             <div class="section-add-head">
-              <span class="head-hint">可绑定多道影像题目，课堂控制 / 投屏示教中可随时切换当前使用题目</span>
+              <span class="head-hint">每个影像报告下面独立绑定一套小节与题目；课堂控制 / 投屏示教中可切换当前使用影像。</span>
               <button class="btn btn-sm" @click="openSamplePicker"><i class="fa-solid fa-plus"></i> 添加影像题目</button>
             </div>
           </div>
@@ -73,7 +73,7 @@
             <span class="btn btn-primary btn-sm">选择题目</span>
           </div>
           <div v-else class="bound-list">
-            <div class="bound-list-tip"><i class="fa-solid fa-circle-info"></i> 已绑定 {{ boundSamples.length }} 道影像题目；标记为「当前使用」的题目将展示在学员端与投屏示教中。</div>
+            <div class="bound-list-tip"><i class="fa-solid fa-circle-info"></i> 已绑定 {{ boundSamples.length }} 道影像题目；每个报告独立配置题目，标记为「当前展示」的题目将展示在学员端与投屏示教中。</div>
             <div v-for="s in boundSamples" :key="s.id" class="bound-card" :class="{ current: activity.reportSampleId === s.id }">
               <div class="bound-cover">
                 <img v-if="sampleThumb(s)" :src="sampleThumb(s)" alt="影像节选">
@@ -90,8 +90,8 @@
                     </div>
                   </div>
                   <div class="bound-actions">
-                    <span v-if="activity.reportSampleId === s.id" class="badge badge-success current-tag"><i class="fa-solid fa-circle-check"></i> 当前使用</span>
-                    <button v-else class="btn btn-sm" @click="setCurrentSample(s)">设为当前</button>
+                    <span v-if="activity.reportSampleId === s.id" class="badge badge-success current-tag"><i class="fa-solid fa-circle-check"></i> 当前展示</span>
+                    <button v-else class="btn btn-sm" @click="setCurrentSample(s)">设为当前展示</button>
                     <button class="btn btn-sm btn-danger" @click="removeBoundSample(s.id)">移除</button>
                   </div>
                 </div>
@@ -113,18 +113,20 @@
           </div>
         </section>
 
-        <!-- 小节与题目 -->
-        <section class="card ce-card">
+        <!-- 每个影像报告下面独立绑定一套小节与题目 -->
+        <section v-for="g in editorGroups" :key="g.sample.id" class="card ce-card report-question-set">
           <div class="ce-card-head">
-            <h3>小节与题目</h3>
+            <div>
+              <h3><span class="badge badge-info">{{ g.sample.id }}</span> {{ g.sample.title }} · 小节与题目</h3>
+              <div class="report-set-hint">该报告独立题组 · 共 {{ g.questions.length }} 题 · {{ g.totalScore }} 分<span v-if="activity.reportSampleId === g.sample.id" class="current-set-tag">当前展示报告</span></div>
+            </div>
             <div class="section-add-head">
-              <span class="head-hint">课堂按小节推进；题型不限于选择题，共 {{ activeQuestions.length }} 题 · {{ totalScore }} 分</span>
-              <button class="btn btn-sm" @click="addSection"><i class="fa-solid fa-plus"></i> 添加小节</button>
+              <button class="btn btn-sm" @click="addSection(g.sample.id)"><i class="fa-solid fa-plus"></i> 添加小节</button>
             </div>
           </div>
 
-          <div v-if="!orderedSections.length" class="empty-tip">暂无小节，请点击「添加小节」。</div>
-          <div v-for="(sec, si) in orderedSections" :key="sec.id" class="section-block">
+          <div v-if="!g.sections.length" class="empty-tip">该影像报告暂无题目，点击「添加小节」为该报告绑定一套题目。</div>
+          <div v-for="(sec, si) in g.sections" :key="sec.id" class="section-block">
             <div class="section-head">
               <div class="section-name-wrap">
                 <span class="section-index">{{ si + 1 }}</span>
@@ -132,8 +134,8 @@
                 <span class="badge badge-info">{{ sec.questionIds.length }} 题</span>
               </div>
               <div class="section-tools">
-                <button class="tool-btn" :disabled="si === 0" title="上移小节" @click="moveSection(si, -1)"><i class="fa-solid fa-arrow-up"></i></button>
-                <button class="tool-btn" :disabled="si === orderedSections.length - 1" title="下移小节" @click="moveSection(si, 1)"><i class="fa-solid fa-arrow-down"></i></button>
+                <button class="tool-btn" :disabled="si === 0" title="上移小节" @click="moveSection(g.sample.id, si, -1)"><i class="fa-solid fa-arrow-up"></i></button>
+                <button class="tool-btn" :disabled="si === g.sections.length - 1" title="下移小节" @click="moveSection(g.sample.id, si, 1)"><i class="fa-solid fa-arrow-down"></i></button>
                 <button class="tool-btn danger" title="删除小节" @click="removeSection(sec)"><i class="fa-solid fa-trash"></i></button>
               </div>
             </div>
@@ -161,14 +163,15 @@
             </div>
           </div>
         </section>
+        <div v-if="!editorGroups.length" class="card ce-card empty-tip">绑定影像报告题目后，每个报告下面分别配置一套小节与题目。</div>
       </main>
 
       <aside class="ce-aside">
         <div class="card ce-card side-card">
           <div class="ce-card-head"><h3>活动概览</h3></div>
           <div class="overview-row"><span>参课学员</span><b>{{ activity.students.length }} 人</b></div>
-          <div class="overview-row"><span>小节数量</span><b>{{ orderedSections.length }} 个</b></div>
-          <div class="overview-row"><span>题目数量</span><b>{{ activeQuestions.length }} 题</b></div>
+          <div class="overview-row"><span>小节数量</span><b>{{ activity.sections.length }} 个</b></div>
+          <div class="overview-row"><span>题目数量</span><b>{{ allQuestions.length }} 题</b></div>
           <div class="overview-row"><span>试卷总分</span><b>{{ totalScore }} 分</b></div>
           <div class="overview-row"><span>作答方式</span><b>{{ SUBMIT_MODE_OPTIONS.find(m => m.value === activity.submitMode)?.label }}</b></div>
           <div class="overview-desc">{{ SUBMIT_MODE_OPTIONS.find(m => m.value === activity.submitMode)?.desc }} · 发布后可在课堂管理「课堂控制」页签随时调整</div>
@@ -348,13 +351,9 @@ onMounted(async () => {
   }
 })
 
-const orderedSections = computed(() => {
-  if (!activity.value) return []
-  return sortedSections(activity.value)
-})
-const activeQuestions = computed(() => activity.value ? questionsForReport(activity.value) : [])
-const totalScore = computed(() => activeQuestions.value.reduce((s, q) => s + (Number(q.score) || 0), 0))
-function typeCount(type) { return activeQuestions.value.filter(q => q.type === type).length }
+const allQuestions = computed(() => activity.value?.questions || [])
+const totalScore = computed(() => allQuestions.value.reduce((s, q) => s + (Number(q.score) || 0), 0))
+function typeCount(type) { return allQuestions.value.filter(q => q.type === type).length }
 function goBack() { router.push({ name: 'classroomActivities' }) }
 
 // ── 参课学员：从学员库弹窗检索选择 ─────────────────────────────
@@ -379,6 +378,15 @@ const boundSamples = computed(() => {
   if (!a) return []
   const ids = Array.isArray(a.reportSampleIds) ? a.reportSampleIds : (a.reportSampleId ? [a.reportSampleId] : [])
   return ids.map(id => getImagingSample(id)).filter(Boolean)
+})
+/** 编辑页按影像报告分组展示，每个报告下面都是它自己的一套小节与题目 */
+const editorGroups = computed(() => {
+  if (!activity.value) return []
+  return boundSamples.value.map(sample => {
+    const sections = sortedSections(activity.value, sample.id)
+    const questions = questionsForReport(activity.value, sample.id)
+    return { sample, sections, questions, totalScore: questions.reduce((s, q) => s + (Number(q.score) || 0), 0) }
+  })
 })
 function sampleThumb(sample) {
   return (sample?.series || []).flatMap(s => s.images || [])[0] || ''
@@ -421,19 +429,22 @@ function removeBoundSample(id) {
 
 // ── sections ────────────────────────────────────────────────────
 function renumberSections() {
-  orderedSections.value.forEach((s, i) => { s.order = i + 1 })
+  const reportIds = [...new Set((activity.value.sections || []).map(s => s.reportSampleId))]
+  for (const reportId of reportIds) {
+    sortedSections(activity.value, reportId).forEach((s, i) => { s.order = i + 1 })
+  }
 }
-function addSection() {
+function addSection(reportSampleId) {
   const arr = activity.value.sections
-  const count = orderedSections.value.length
+  const count = sortedSections(activity.value, reportSampleId).length
   arr.push({
     id: makeId('sec'),
     title: `第${['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'][count] || (count + 1)}小节`,
-    order: count + 1, status: 'pending', questionIds: [], reportSampleId: activity.value.reportSampleId
+    order: count + 1, status: 'pending', questionIds: [], reportSampleId
   })
 }
 async function removeSection(sec) {
-  if (orderedSections.value.length <= 1) { toast.show('至少保留 1 个小节', 'warning'); return }
+  if (sortedSections(activity.value, sec.reportSampleId).length <= 1) { toast.show('至少保留 1 个小节', 'warning'); return }
   if (sec.questionIds.length) {
     const ok = await confirm(`「${sec.title}」中有 ${sec.questionIds.length} 道题目，删除小节会同时删除这些题目，确定继续吗？`)
     if (!ok) return
@@ -442,8 +453,8 @@ async function removeSection(sec) {
   activity.value.sections = activity.value.sections.filter(s => s.id !== sec.id)
   renumberSections()
 }
-function moveSection(index, dir) {
-  const arr = orderedSections.value
+function moveSection(reportSampleId, index, dir) {
+  const arr = sortedSections(activity.value, reportSampleId)
   const target = index + dir
   if (target < 0 || target >= arr.length) return
   const list = arr.map(x => x)
@@ -553,10 +564,11 @@ function saveQuestion() {
 
   // 编辑已有题目时保留表单未展示的元字段（题目级修改权限、选项级统计分组等）
   const existingQ = editingQid.value ? activity.value.questions.find(x => x.id === editingQid.value) : null
+  const targetSection = activity.value.sections.find(s => s.id === qTargetSectionId.value)
   const q = {
     ...(existingQ ? JSON.parse(JSON.stringify(existingQ)) : {}),
     id: editingQid.value || makeId('q'),
-    reportSampleId: existingQ?.reportSampleId || activity.value.reportSampleId,
+    reportSampleId: existingQ?.reportSampleId || targetSection?.reportSampleId || activity.value.reportSampleId,
     type: qForm.type,
     stem: qForm.stem.trim(),
     score: Number(qForm.score) || 0,
@@ -614,7 +626,7 @@ async function saveActivity(publish) {
     if (!a.title.trim()) { toast.show('请填写活动名称', 'warning'); return }
     if (!a.students?.length) { toast.show('请至少添加 1 名参课学员', 'warning'); return }
     if (!a.reportSampleIds.length) { toast.show('请至少绑定 1 道影像报告题目', 'warning'); return }
-    const emptySec = orderedSections.value.find(s => !s.questionIds.length)
+    const emptySec = (a.sections || []).find(s => !s.questionIds || !s.questionIds.length)
     if (emptySec) { toast.show(`「${emptySec.title}」暂无题目，请补充后再发布`, 'warning'); return }
   } else if (!a.title.trim()) {
     toast.show('请填写活动名称', 'warning'); return
@@ -701,6 +713,10 @@ async function saveActivity(publish) {
 .ce-card-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
 .ce-card-head h3 { margin: 0; font-size: 15px; font-weight: 650; color: #1f2937; }
 .head-hint { font-size: 12px; color: #9ca3af; }
+.report-question-set .ce-card-head { align-items: flex-start; }
+.report-question-set h3 .badge { margin-right: 6px; vertical-align: middle; }
+.report-set-hint { margin-top: 5px; font-size: 12px; color: #9ca3af; }
+.current-set-tag { margin-left: 8px; color: #1677ff; font-weight: 600; }
 .ce-form-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
 .form-item { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; }
 .form-item label { font-size: 12px; font-weight: 600; color: #606266; }
