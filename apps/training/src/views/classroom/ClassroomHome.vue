@@ -80,7 +80,8 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { getImagingSample, studentTitleOf } from '@ai-sp/shared/imaging'
 import {
-  loadClassroomState, resolveStudent, studentOf, sortedSections, sectionsForReport, questionsForReport, submittedSectionIds
+  loadClassroomState, saveClassroomState, resolveStudent, studentOf, sortedSections, sectionsForReport, questionsForReport, submittedSectionIds,
+  advanceStaticDemoSection, isStaticProduction
 } from '@ai-sp/shared/classroom'
 
 const router = useRouter()
@@ -90,7 +91,19 @@ const ready = ref(false)
 let timer = null
 
 async function refresh() {
-  try { state.value = await loadClassroomState({ force: true }) } catch { /* silent */ }
+  try {
+    const fresh = await loadClassroomState({ force: true })
+    // 静态托管没有教师端共享状态：学员提交当前小节后，自动进入下一待开放小节。
+    if (isStaticProduction()) {
+      let changed = false
+      for (const a of fresh.activities || []) {
+        const m = studentOf(a, identity.value)
+        if (m && advanceStaticDemoSection(a, m.id)) changed = true
+      }
+      if (changed) await saveClassroomState(fresh)
+    }
+    state.value = fresh
+  } catch { /* silent */ }
   ready.value = true
 }
 onMounted(() => { refresh(); timer = setInterval(refresh, 2500) })

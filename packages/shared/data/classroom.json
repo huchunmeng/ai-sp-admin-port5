@@ -193,7 +193,7 @@
           "id": "act-20261220-ccta-sec2",
           "title": "第二小节 · 斑块定性",
           "order": 2,
-          "status": "closed",
+          "status": "open",
           "questionIds": [
             "act-20261220-ccta-q4",
             "act-20261220-ccta-q5"
@@ -422,24 +422,13 @@
           "answers": {
             "act-20261220-ccta-q1": "B",
             "act-20261220-ccta-q2": "A",
-            "act-20261220-ccta-q3": "A",
-            "act-20261220-ccta-q4": "C",
-            "act-20261220-ccta-q5": [
-              "A",
-              "B",
-              "C",
-              "D"
-            ],
-            "act-20261220-ccta-q6": "B",
-            "act-20261220-ccta-q7": "C"
+            "act-20261220-ccta-q3": "A"
           },
           "sectionSubmittedAt": {
-            "act-20261220-ccta-sec1": "2026-12-20 16:10",
-            "act-20261220-ccta-sec2": "2026-12-20 17:05",
-            "act-20261220-ccta-sec3": "2026-12-20 18:02"
+            "act-20261220-ccta-sec1": "2026-12-20 16:10"
           },
           "startedAt": "2026-12-20 16:04",
-          "submittedAt": "2026-12-20 18:02"
+          "submittedAt": "2026-12-20 16:10"
         },
         "stu-002": {
           "studentId": "stu-002",
@@ -832,7 +821,7 @@
       "updatedAt": "2026-12-20 18:40",
       "startedAt": "2026-12-20 16:00",
       "endedAt": null,
-      "currentSectionId": "act-20261220-ccta-sec3"
+      "currentSectionId": "act-20261220-ccta-sec2"
     },
     {
       "id": "act-20261218-live",

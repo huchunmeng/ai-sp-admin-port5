@@ -189,7 +189,8 @@ import NotesPanel from '@/views/report-writing/components/NotesPanel.vue'
 import {
   QUESTION_TYPE_MAP, loadClassroomState, saveClassroomState, activityOf, resolveStudent,
   sortedSections, sectionQuestions, questionsForReport, submittedSectionIds as getSubmittedSectionIds,
-  formatDateTime, formatAnswer, isAnswerEmpty, editableQuestionIdsFor
+  formatDateTime, formatAnswer, isAnswerEmpty, editableQuestionIdsFor,
+  advanceStaticDemoSection, isStaticProduction
 } from '@ai-sp/shared/classroom'
 
 const route = useRoute()
@@ -207,7 +208,16 @@ const chatLoading = ref(false)
 let timer = null
 
 async function refresh() {
-  try { state.value = await loadClassroomState({ force: true }) } catch { /* poll */ }
+  try {
+    const fresh = await loadClassroomState({ force: true })
+    // 静态托管没有教师端共享状态：学员提交当前小节后，自动进入下一待开放小节。
+    if (isStaticProduction()) {
+      const a = activityOf(fresh, route.params.id)
+      const ctx = resolveStudent(fresh, identity.value, route.params.id)
+      if (a && ctx && advanceStaticDemoSection(a, ctx.member.id)) await saveClassroomState(fresh)
+    }
+    state.value = fresh
+  } catch { /* poll */ }
   ready.value = true
 }
 onMounted(() => { refresh(); timer = setInterval(refresh, 2500) })
@@ -405,11 +415,13 @@ async function submitSection() {
     sub.submittedAt = now
     a.submissions[sid] = sub
     a.updatedAt = now
+    // 静态托管演示：没有教师端来点「结束并开放下一小节」，提交后由学员端自动推进。
+    const autoNext = isStaticProduction() ? advanceStaticDemoSection(a, sid) : null
     await saveClassroomState(fresh)
     state.value = fresh
     try { localStorage.removeItem(draftKey(sec.id)) } catch { /* ignore */ }
     // 保持当前所在小节；若老师开放了下一小节，由 poll 自动切到新小节
-    toast.show(wasSubmitted ? '修改已提交，作答记录已更新' : '本小节已提交，可继续查看作答或等待下一小节', 'success')
+    toast.show(wasSubmitted ? '修改已提交，作答记录已更新' : (autoNext ? `本小节已提交，已自动开放：${autoNext.title}` : '本小节已提交，可继续查看作答或等待下一小节'), 'success')
   } catch (e) {
     toast.show('提交失败：' + (e?.message || ''), 'error')
   } finally { submitting.value = false }

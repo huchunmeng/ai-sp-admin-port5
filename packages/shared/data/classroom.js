@@ -6,7 +6,8 @@
 
 const API = '/api/classroom'
 const STORAGE_KEY = 'ai-sp-classroom-demo-v2'
-const isStaticProduction = () => {
+export const isStaticProduction = () => {
+  if (typeof window === 'undefined') return false
   const h = window.location.hostname
   return h !== 'localhost' && h !== '127.0.0.1'
 }
@@ -469,6 +470,27 @@ export async function saveClassroomState(state) {
   return state
 }
 
+/**
+ * 仅静态托管演示使用的学员自助推进：学员提交了当前开放小节、且后面还有待开放小节时，
+ * 自动关闭已提交的小节并开放下一小节（有后端时仍由教师在管理端控制）。
+ * 返回新开放的小节；没有推进则返回 null。
+ */
+export function advanceStaticDemoSection(activity, studentId) {
+  if (!activity || activity.status !== 'ongoing' || !studentId) return null
+  const ordered = sortedSections(activity)
+  const open = ordered.find(s => s.status === 'open')
+  if (!open || !submittedSectionIds(activity, studentId).includes(open.id)) return null
+  const idx = ordered.findIndex(s => s.id === open.id)
+  // 后面的小节可能已经预先标记为开放（静态演示种子），同样视为可推进的下一节。
+  const next = ordered.slice(idx + 1).find(s => s.status === 'pending' || s.status === 'open')
+  if (!next) return null
+  open.status = 'closed'
+  next.status = 'open'
+  activity.currentSectionId = next.id
+  activity.updatedAt = formatDateTime()
+  return next
+}
+
 // ── 个性化课后练习（本地演示题库）────────────────────────────────
 // 正式版由 AI 依据学生错题与薄弱知识点生成题目；本地演示用按知识点标注的巩固题库模拟推送。
 const PRACTICE_BANK = {
@@ -828,13 +850,14 @@ export const STUDENT_DIRECTORY = [
 
 /**
  * CCTA 演示课堂的阶段性作答样例：20 名学员都有第一小节提交，
- * 其中 7 人已提交两节、10 人三节全交，3 人尚未进入下一节；
+ * 其中 7 人已提交两节、9 人三节全交，4 人只完成第一节；
+ * 默认学员徐晨慧只提交第一节，当前第二小节开放，托管静态站可继续提交第二、第三小节。
  * 各知识点正确率、个人得分/薄弱点和逐题统计都来自真实判分函数。
  */
 function applyCctaDemoSubmissions(activity, members) {
   const q = activity.questions
   const secs = activity.sections
-  const progressBy = [3, 2, 3, 1, 2, 3, 3, 2, 1, 3, 2, 3, 3, 1, 2, 3, 2, 3, 2, 3]
+  const progressBy = [1, 2, 3, 1, 2, 3, 3, 2, 1, 3, 2, 3, 3, 1, 2, 3, 2, 3, 2, 3]
   const wrong1 = { 7: 'A', 16: 'D' }
   const wrong2 = { 4: 'B', 18: 'D' }
   const wrong3 = { 3: 'B', 8: 'C', 14: 'B' }
@@ -895,7 +918,7 @@ function buildSeed() {
 
   // 蔡老师补充的三例冠脉CTA：教创新赛7题对应 CCTA-002；CCTA-001 / CCTA-003 目前只上传影像
   const cctaId = 'act-20261220-ccta'
-  const ccta = makeActivity(cctaId, '冠状动脉CTA读片 · 课堂教学', 'CCTA-002', '冠状动脉CTA · LAD为主多发钙化', 'ongoing', ['closed', 'closed', 'open'], `${cctaId}-sec3`, '2026-12-20 16:00', null, '2026-12-20 16:00', '2026-12-20 18:40')
+  const ccta = makeActivity(cctaId, '冠状动脉CTA读片 · 课堂教学', 'CCTA-002', '冠状动脉CTA · LAD为主多发钙化', 'ongoing', ['closed', 'open', 'open'], `${cctaId}-sec2`, '2026-12-20 16:00', null, '2026-12-20 16:00', '2026-12-20 18:40')
   ccta.reportSampleIds = ['CCTA-001', 'CCTA-002', 'CCTA-003']
   ccta.questions = buildCctaCompetitionQuestionSet(cctaId).map(q => ({ ...q, reportSampleId: 'CCTA-002' }))
   ccta.sections[0].title = '第一小节 · 基础识别'
