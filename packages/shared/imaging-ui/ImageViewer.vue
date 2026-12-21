@@ -1,12 +1,25 @@
 <template>
   <div class="rwb-pacs">
+    <!-- JPEG 序列（无原始16-bit DICOM）也能应用窗宽窗位：用 SVG 线性分量传递做近似重建 -->
+    <svg class="rwb-window-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <filter :id="windowFilterId" color-interpolation-filters="sRGB">
+          <feComponentTransfer>
+            <feFuncR type="linear" :slope="jpegWindow.slope" :intercept="jpegWindow.intercept" />
+            <feFuncG type="linear" :slope="jpegWindow.slope" :intercept="jpegWindow.intercept" />
+            <feFuncB type="linear" :slope="jpegWindow.slope" :intercept="jpegWindow.intercept" />
+            <feFuncA type="identity" />
+          </feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
     <!-- ══ 工具条：按真实阅片工具的结构组织（序列 / 窗宽窗位 / 翻层 / 布局 / 测量）══ -->
     <div class="rwb-tool">
       <div class="rwb-tool-group">
         <span class="rwb-tool-label">窗宽窗位</span>
         <button v-for="w in windowPresets" :key="w.WW + '-' + w.WL" class="rwb-tool-btn"
-                :class="{ active: isActiveWindow(w) }" :disabled="rawUnsupported"
-                :title="rawUnsupported ? '当前浏览器不支持 16 位影像解码' : `W ${w.WW} · L ${w.WL}`"
+                :class="{ active: isActiveWindow(w) }" :disabled="hasRaw && rawUnsupported"
+                :title="(hasRaw && rawUnsupported) ? '当前浏览器不支持 16 位影像解码' : `W ${w.WW} · L ${w.WL}`"
                 @click="applyWindow(w)">{{ w.name }}</button>
       </div>
       <div class="rwb-tool-sep"></div>
@@ -82,6 +95,7 @@
                  ⚠️ 必须禁用原生拖拽：<img> 上按住拖动会触发浏览器的"拖图片"，
                  看着就像在平移影像，测量也因此起不来（canvas 无此问题） -->
             <img v-else ref="imgEl" class="rwb-pixel" :src="currentImage" :alt="activeView.name"
+                 :style="jpegWindowStyle"
                  draggable="false" decoding="async" fetchpriority="high" @dragstart.prevent @load="onImgLoad">
 
             <!-- 测量标注：有 PixelSpacing 出毫米，没有则出像素；随影像一起缩放 -->
@@ -199,7 +213,12 @@ const windowPresets = computed(() => {
       ? [{ name: '窄窗（高对比）', WW: Math.round(own.WW * 0.55), WL: own.WL },
          { name: '宽窗（低对比）', WW: Math.round(own.WW * 1.8), WL: own.WL }]
       : BUILTIN_WINDOWS.filter(w => w.WW !== own.WW || w.WL !== own.WL)
-    return [{ name: activeView.value.name || '序列窗', WW: own.WW, WL: own.WL }, ...extra]
+    // 另给所有序列一档更窄（高对比）/更宽（低对比），JPEG 序列也能直接点选调对比度。
+    const contrast = props.sample.modality === 'MR' ? [] : [
+      { name: '窄窗（高对比）', WW: Math.round(own.WW * 0.65), WL: own.WL },
+      { name: '宽窗（低对比）', WW: Math.round(own.WW * 1.5), WL: own.WL }
+    ].filter(w => !extra.some(x => x.WW === w.WW && x.WL === w.WL) && (w.WW !== own.WW || w.WL !== own.WL))
+    return [{ name: activeView.value.name || '序列窗', WW: own.WW, WL: own.WL }, ...extra, ...contrast]
   }
   return BUILTIN_WINDOWS
 })
@@ -208,6 +227,27 @@ const currentWindow = computed(() => {
   return windowOverride[key] || (activeView.value && activeView.value.window) || { WW: '—', WL: '—' }
 })
 const isActiveWindow = w => currentWindow.value.WW === w.WW && currentWindow.value.WL === w.WL
+const windowFilterId = `rwb-window-${Math.random().toString(36).slice(2)}`
+/**
+ * JPEG 是按原始窗宽窗位渲染过的 8bit 图。切到新的 W/L 时，用原窗近似还原灰度，
+ * 再按目标窗线性映射（高于/低于范围由 SVG clipping 自动截断），用于对比度调整演示。
+ */
+const jpegWindow = computed(() => {
+  const v = activeView.value
+  const own = v && v.window
+  if (!own || !v.images || !v.images.length) return { slope: 1, intercept: 0 }
+  const ww0 = Number(own.WW), wl0 = Number(own.WL)
+  const ww = Number(currentWindow.value.WW), wl = Number(currentWindow.value.WL)
+  if (!ww0 || !ww || wl === '—') return { slope: 1, intercept: 0 }
+  const slope = ww0 / ww
+  const intercept = (wl0 - wl + (ww - ww0) / 2) / ww
+  return { slope, intercept }
+})
+const jpegWindowStyle = computed(() => {
+  const { slope, intercept } = jpegWindow.value
+  if (Math.abs(slope - 1) < 1e-6 && Math.abs(intercept) < 1e-6) return {}
+  return { filter: `url(#${windowFilterId})` }
+})
 function applyWindow(w) {
   if (activeView.value) windowOverride[activeView.value.key] = { WW: w.WW, WL: w.WL }
 }
@@ -327,7 +367,7 @@ function drawCanvas(px) {
 }
 
 async function refreshRaw() {
-  if (!hasRaw.value) { currentPixels = null; return }
+  if (!hasRaw.value) { rawUnsupported.value = false; currentPixels = null; return }
   const px = await fetchPixels(activeIndex.value)
   if (px) drawCanvas(px)
 }
@@ -620,6 +660,7 @@ onBeforeUnmount(() => {
 <style scoped>
 /* ══ PACS 式阅片工具（2026-09-20 批注 3：「按 PACS 的要求做成真实的阅片工具结构」）══ */
 .rwb-pacs { display: flex; flex-direction: column; background: #0b0d10; }
+.rwb-window-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 
 /* 工具条 */
 .rwb-tool {
