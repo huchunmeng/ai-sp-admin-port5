@@ -98,7 +98,7 @@ const givenSegment = computed(() => {
     fields: [{ k: '患者病史', v: sample.value.history || '' }].filter(x => x.v),
     study: [
       { k: '检查部位', v: sample.value.bodyPart || '' },
-      { k: '检查方法', v: [sample.value.modality, (sample.value.capabilities && sample.value.capabilities.hasEnhancedPhase) ? '增强扫描' : ''].filter(Boolean).join(' ') }
+      { k: '检查方法', v: sample.value.examMethod || [sample.value.modality, (sample.value.capabilities && sample.value.capabilities.hasEnhancedPhase) ? '增强扫描' : ''].filter(Boolean).join(' ') }
     ].filter(x => x.v)
   }
 })

@@ -278,7 +278,7 @@ const clinicalStudy = computed(() => {
   if (!s) return []
   return [
     { k: '检查部位', v: s.bodyPart || '' },
-    { k: '检查方法', v: [s.modality, (s.capabilities && s.capabilities.hasEnhancedPhase) ? '增强扫描' : ''].filter(Boolean).join(' ') }
+    { k: '检查方法', v: s.examMethod || [s.modality, (s.capabilities && s.capabilities.hasEnhancedPhase) ? '增强扫描' : ''].filter(Boolean).join(' ') }
   ].filter(x => x.v)
 })
 

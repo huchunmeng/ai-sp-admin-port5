@@ -307,7 +307,7 @@ function givenOf(sample) {
     fields: [{ k: '患者病史', v: sample.history || '' }].filter(x => x.v),
     study: [
       { k: '检查部位', v: sample.bodyPart || '' },
-      { k: '检查方法', v: sample.modality || '' }
+      { k: '检查方法', v: sample.examMethod || sample.modality || '' }
     ].filter(x => x.v)
   }
 }

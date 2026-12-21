@@ -562,9 +562,32 @@ watch(() => props.sample.id, () => {
  * ⚠️ 必须放在**所有 ref/reactive 声明之后**：watch 的源数组在 setup 阶段就会求值，
  * 放到前面会踩 `const activeIndex` 的暂时性死区（TDZ），整条序列直接白屏。
  */
+const prefetching = new Set()
+const prefetched = new Set()
+function prefetchUrl(url) {
+  if (!url || !/\.(jpe?g|png|webp)$/i.test(url) || prefetched.has(url) || prefetching.has(url)) return
+  prefetching.add(url)
+  const im = new Image()
+  im.decoding = 'async'
+  im.onload = () => { prefetching.delete(url); prefetched.add(url) }
+  im.onerror = () => { prefetching.delete(url) }
+  im.src = url
+}
+/** 主窗口逐帧切换用：提前缓存前后相邻帧，避免每次翻层/滚轮都等网络。 */
+function prefetchAdjacentFrames() {
+  const v = activeView.value
+  const imgs = (v && v.images) || []
+  if (!imgs.length) return
+  const cur = Math.max(0, (layer[v.key] || 1) - 1)
+  for (const offset of [1, 2, -1, -2]) {
+    const idx = cur + offset
+    if (idx >= 0 && idx < imgs.length) prefetchUrl(imgs[idx])
+  }
+}
 watch([activeIndex, () => layer[activeView.value && activeView.value.key], currentWindow], () => {
   measures.value = []
   refreshRaw()
+  prefetchAdjacentFrames()
 }, { immediate: true, flush: 'post' })
 </script>
 
