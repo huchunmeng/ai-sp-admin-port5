@@ -402,6 +402,7 @@ export function buildLearningAnalysis(activity, summary) {
 
 // ── local persistence ───────────────────────────────────────────
 let cache = null
+let staticBootResetDone = false
 
 export function getClassroomCache() { return cache }
 
@@ -440,6 +441,11 @@ export async function loadClassroomState({ force = false } = {}) {
       const res = await fetch(API, { cache: 'no-store' })
       if (res.ok) data = await res.json()
     } catch { /* fall through */ }
+  } else if (!staticBootResetDone) {
+    // 静态托管演示：每次刷新页面/重新打开静态页都从初始演示数据重新开始；
+    // 仅本次页面生命周期内（单页路由切换与轮询）保留作答进度。
+    staticBootResetDone = true
+    try { localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
   }
   data = normalizeClassroomState(data)
   if (!data) {
