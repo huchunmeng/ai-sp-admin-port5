@@ -715,7 +715,7 @@ function buildCctaQuestionSet(prefix) {
     },
     {
       id: p(4), type: 'multiple', score: 10, knowledgePoint: '钙化积分与风险分层',
-      stem: '关于病例二（CCTA-002，51岁男性）的钙化积分结果，下列哪些正确？',
+      stem: '关于病例二（CCTA-002，58岁男性）的钙化积分结果，下列哪些正确？',
       options: [
         { key: 'A', text: 'LAD 159.51分，中度钙化' },
         { key: 'B', text: 'LCX 4.53分，极少钙化' },

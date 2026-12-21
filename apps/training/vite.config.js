@@ -490,7 +490,17 @@ export default defineConfig(({ mode }) => {
                 const from = path.join(IMG_SAMPLES_DIR, d.name)
                 const to = path.join(imgDest, d.name)
                 fs.mkdirSync(to, { recursive: true })
-                for (const f of fs.readdirSync(from)) { fs.copyFileSync(path.join(from, f), path.join(to, f)); n++ }
+                for (const f of fs.readdirSync(from, { withFileTypes: true })) {
+                  const src = path.join(from, f.name)
+                  const dst = path.join(to, f.name)
+                  if (f.isDirectory()) {
+                    // 影像序列下的 _thumbs 等子目录需要保留，不能把目录当文件 copyFileSync。
+                    fs.cpSync(src, dst, { recursive: true })
+                  } else {
+                    fs.copyFileSync(src, dst)
+                    n++
+                  }
+                }
               }
               console.log(`[copy-cases-build] 已复制影像样例图片 ${n} 张`)
             }

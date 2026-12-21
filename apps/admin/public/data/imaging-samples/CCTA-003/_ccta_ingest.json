@@ -104,7 +104,8 @@
         "/data/imaging-samples/CCTA-003/calcium-083.jpg",
         "/data/imaging-samples/CCTA-003/calcium-084.jpg",
         "/data/imaging-samples/CCTA-003/calcium-085.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/calcium.jpg"
     },
     {
       "key": "diastole",
@@ -439,7 +440,8 @@
         "/data/imaging-samples/CCTA-003/diastole-314.jpg",
         "/data/imaging-samples/CCTA-003/diastole-315.jpg",
         "/data/imaging-samples/CCTA-003/diastole-316.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/diastole.jpg"
     },
     {
       "key": "systole",
@@ -774,7 +776,8 @@
         "/data/imaging-samples/CCTA-003/systole-314.jpg",
         "/data/imaging-samples/CCTA-003/systole-315.jpg",
         "/data/imaging-samples/CCTA-003/systole-316.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/systole.jpg"
     },
     {
       "key": "thick",
@@ -836,7 +839,8 @@
         "/data/imaging-samples/CCTA-003/thick-041.jpg",
         "/data/imaging-samples/CCTA-003/thick-042.jpg",
         "/data/imaging-samples/CCTA-003/thick-043.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/thick.jpg"
     },
     {
       "key": "straight-lad",
@@ -868,7 +872,8 @@
         "/data/imaging-samples/CCTA-003/straight-lad-013.jpg",
         "/data/imaging-samples/CCTA-003/straight-lad-014.jpg",
         "/data/imaging-samples/CCTA-003/straight-lad-015.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/straight-lad.jpg"
     },
     {
       "key": "straight-d1",
@@ -897,7 +902,8 @@
         "/data/imaging-samples/CCTA-003/straight-d1-010.jpg",
         "/data/imaging-samples/CCTA-003/straight-d1-011.jpg",
         "/data/imaging-samples/CCTA-003/straight-d1-012.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/straight-d1.jpg"
     },
     {
       "key": "straight-d2",
@@ -926,7 +932,8 @@
         "/data/imaging-samples/CCTA-003/straight-d2-010.jpg",
         "/data/imaging-samples/CCTA-003/straight-d2-011.jpg",
         "/data/imaging-samples/CCTA-003/straight-d2-012.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/straight-d2.jpg"
     },
     {
       "key": "straight-lcx",
@@ -958,7 +965,8 @@
         "/data/imaging-samples/CCTA-003/straight-lcx-013.jpg",
         "/data/imaging-samples/CCTA-003/straight-lcx-014.jpg",
         "/data/imaging-samples/CCTA-003/straight-lcx-015.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/straight-lcx.jpg"
     },
     {
       "key": "straight-om1",
@@ -987,7 +995,8 @@
         "/data/imaging-samples/CCTA-003/straight-om1-010.jpg",
         "/data/imaging-samples/CCTA-003/straight-om1-011.jpg",
         "/data/imaging-samples/CCTA-003/straight-om1-012.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/straight-om1.jpg"
     },
     {
       "key": "straight-ri",
@@ -1016,7 +1025,8 @@
         "/data/imaging-samples/CCTA-003/straight-ri-010.jpg",
         "/data/imaging-samples/CCTA-003/straight-ri-011.jpg",
         "/data/imaging-samples/CCTA-003/straight-ri-012.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/straight-ri.jpg"
     },
     {
       "key": "straight-rca",
@@ -1048,7 +1058,8 @@
         "/data/imaging-samples/CCTA-003/straight-rca-013.jpg",
         "/data/imaging-samples/CCTA-003/straight-rca-014.jpg",
         "/data/imaging-samples/CCTA-003/straight-rca-015.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/straight-rca.jpg"
     },
     {
       "key": "straight-r-pda",
@@ -1077,7 +1088,8 @@
         "/data/imaging-samples/CCTA-003/straight-r-pda-010.jpg",
         "/data/imaging-samples/CCTA-003/straight-r-pda-011.jpg",
         "/data/imaging-samples/CCTA-003/straight-r-pda-012.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/straight-r-pda.jpg"
     },
     {
       "key": "straight-r-plb",
@@ -1106,7 +1118,8 @@
         "/data/imaging-samples/CCTA-003/straight-r-plb-010.jpg",
         "/data/imaging-samples/CCTA-003/straight-r-plb-011.jpg",
         "/data/imaging-samples/CCTA-003/straight-r-plb-012.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/straight-r-plb.jpg"
     },
     {
       "key": "vr-heart",
@@ -1131,7 +1144,8 @@
         "/data/imaging-samples/CCTA-003/vr-heart-006.jpg",
         "/data/imaging-samples/CCTA-003/vr-heart-007.jpg",
         "/data/imaging-samples/CCTA-003/vr-heart-008.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/vr-heart.jpg"
     },
     {
       "key": "vr-coronary",
@@ -1156,7 +1170,8 @@
         "/data/imaging-samples/CCTA-003/vr-coronary-006.jpg",
         "/data/imaging-samples/CCTA-003/vr-coronary-007.jpg",
         "/data/imaging-samples/CCTA-003/vr-coronary-008.jpg"
-      ]
+      ],
+      "thumbnail": "/data/imaging-samples/CCTA-003/_thumbs/vr-coronary.jpg"
     }
   ]
 }

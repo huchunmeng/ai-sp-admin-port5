@@ -51,7 +51,7 @@
         <button v-for="(v, vi) in views" :key="v.key" class="rwb-rail-item"
                 :class="{ active: vi === activeIndex }" @click="selectView(vi)">
           <span class="rwb-rail-thumb">
-            <img v-if="thumbOf(v)" :src="thumbOf(v)" alt="">
+            <img v-if="thumbOf(v)" :src="thumbOf(v)" alt="" loading="lazy" decoding="async" draggable="false">
             <i v-else class="fa-solid fa-image"></i>
           </span>
           <span class="rwb-rail-meta">
@@ -82,7 +82,7 @@
                  ⚠️ 必须禁用原生拖拽：<img> 上按住拖动会触发浏览器的"拖图片"，
                  看着就像在平移影像，测量也因此起不来（canvas 无此问题） -->
             <img v-else ref="imgEl" class="rwb-pixel" :src="currentImage" :alt="activeView.name"
-                 draggable="false" @dragstart.prevent @load="onImgLoad">
+                 draggable="false" decoding="async" fetchpriority="high" @dragstart.prevent @load="onImgLoad">
 
             <!-- 测量标注：有 PixelSpacing 出毫米，没有则出像素；随影像一起缩放 -->
             <svg v-if="(hasRaw || currentImage) && measures.length" class="rwb-measure"
@@ -165,11 +165,10 @@ const activeView = computed(() => views.value[activeIndex.value] || null)
 const frameCount = computed(() => (activeView.value ? framesOf(activeView.value.key) : 0))
 /** 当前帧的图片地址 */
 const currentImage = computed(() => (activeView.value ? imgOf(activeView.value.key, activeIndex.value) : ''))
-/** 序列栏缩略图：取该序列中间那一帧 */
+/** 序列栏缩略图：优先用小尺寸缩略图（CCTA 已预生成），没有时退回首帧原图。 */
 function thumbOf(v) {
-  const n = framesOf(v.key)
-  if (!n) return ''
-  return imgOf(v.key, Math.max(0, Math.floor(n / 2)))
+  if (v.thumbnail) return v.thumbnail
+  return (v.images || [])[0] || ''
 }
 /** 学员侧标题（纯编号，不带征象） */
 const studentTitle = computed(() => studentTitleOf(props.sample))
