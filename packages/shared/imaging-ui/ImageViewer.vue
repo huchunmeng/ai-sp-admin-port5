@@ -151,7 +151,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { seriesListOf, studentTitleOf } from '@ai-sp/shared/imaging'
 
 const props = defineProps({
@@ -163,8 +163,13 @@ const props = defineProps({
 const activeView = computed(() => views.value[activeIndex.value] || null)
 /** 当前序列的帧数（滑动条与右下角层号用） */
 const frameCount = computed(() => (activeView.value ? framesOf(activeView.value.key) : 0))
+/** 后台顺序预加载后的本地 Blob URL 缓存（URL -> blob:），主窗口翻到已缓存帧时直接复用 */
+const frameBlobUrls = new Map()
 /** 当前帧的图片地址 */
-const currentImage = computed(() => (activeView.value ? imgOf(activeView.value.key, activeIndex.value) : ''))
+const currentImage = computed(() => {
+  const raw = activeView.value ? imgOf(activeView.value.key, activeIndex.value) : ''
+  return frameBlobUrls.get(raw) || raw
+})
 /** 序列栏缩略图：优先用小尺寸缩略图（CCTA 已预生成），没有时退回首帧原图。 */
 function thumbOf(v) {
   if (v.thumbnail) return v.thumbnail
@@ -554,7 +559,9 @@ watch(() => props.sample.id, () => {
   activeIndex.value = 0
   rawCache.clear()
   measures.value = []
+  resetFrameCache()
   ensureLayers()
+  startBackgroundPreload()
 })
 
 /**
@@ -562,16 +569,32 @@ watch(() => props.sample.id, () => {
  * ⚠️ 必须放在**所有 ref/reactive 声明之后**：watch 的源数组在 setup 阶段就会求值，
  * 放到前面会踩 `const activeIndex` 的暂时性死区（TDZ），整条序列直接白屏。
  */
-const prefetching = new Set()
-const prefetched = new Set()
+const pendingFrameFetches = new Map()
+let frameCacheVersion = 0
+let preloadRunToken = 0
+function resetFrameCache() {
+  frameCacheVersion++
+  for (const objectUrl of frameBlobUrls.values()) URL.revokeObjectURL(objectUrl)
+  frameBlobUrls.clear()
+  pendingFrameFetches.clear()
+}
 function prefetchUrl(url) {
-  if (!url || !/\.(jpe?g|png|webp)$/i.test(url) || prefetched.has(url) || prefetching.has(url)) return
-  prefetching.add(url)
-  const im = new Image()
-  im.decoding = 'async'
-  im.onload = () => { prefetching.delete(url); prefetched.add(url) }
-  im.onerror = () => { prefetching.delete(url) }
-  im.src = url
+  if (!url || !/\.(jpe?g|png|webp)$/i.test(url) || frameBlobUrls.has(url)) return Promise.resolve()
+  if (pendingFrameFetches.has(url)) return pendingFrameFetches.get(url)
+  const version = frameCacheVersion
+  const task = (async () => {
+    try {
+      const resp = await fetch(url, { cache: 'force-cache', priority: 'low' })
+      if (!resp.ok) return
+      const blob = await resp.blob()
+      if (version !== frameCacheVersion) return
+      frameBlobUrls.set(url, URL.createObjectURL(blob))
+    } catch { /* 后台缓存失败不影响正常 img 加载 */ } finally {
+      if (pendingFrameFetches.get(url) === task) pendingFrameFetches.delete(url)
+    }
+  })()
+  pendingFrameFetches.set(url, task)
+  return task
 }
 /** 主窗口逐帧切换用：提前缓存前后相邻帧，避免每次翻层/滚轮都等网络。 */
 function prefetchAdjacentFrames() {
@@ -584,11 +607,38 @@ function prefetchAdjacentFrames() {
     if (idx >= 0 && idx < imgs.length) prefetchUrl(imgs[idx])
   }
 }
+/**
+ * 进入病例后按顺序在后台缓存整份影像：先当前序列的每一帧（1→N），再按序列栏顺序加载其余序列。
+ * 用 fetch Blob + objectURL 缓存压缩字节（CCTA-002 约43MB），不 new Image 解码全部帧，避免千张图爆内存。
+ * 用户切换序列时立刻把新当前序列提到队首；切换病例/离开页面时取消并释放旧缓存。
+ */
+function startBackgroundPreload() {
+  const token = ++preloadRunToken
+  const version = frameCacheVersion
+  const active = activeView.value
+  const urls = []
+  if (active && active.images) urls.push(...active.images)
+  for (const v of views.value) {
+    if (v !== active && v.images && v.images.length) urls.push(...v.images)
+  }
+  void (async () => {
+    for (const url of [...new Set(urls)]) {
+      if (token !== preloadRunToken || version !== frameCacheVersion) return
+      await prefetchUrl(url)
+    }
+  })()
+}
 watch([activeIndex, () => layer[activeView.value && activeView.value.key], currentWindow], () => {
   measures.value = []
   refreshRaw()
   prefetchAdjacentFrames()
 }, { immediate: true, flush: 'post' })
+watch(activeIndex, () => startBackgroundPreload())
+onMounted(() => startBackgroundPreload())
+onBeforeUnmount(() => {
+  preloadRunToken++
+  resetFrameCache()
+})
 </script>
 
 <style scoped>
