@@ -9,7 +9,7 @@
             <circle cx="12" cy="7" r="4"/>
           </svg>
         </div>
-        <div class="welcome-name">43323102</div>
+        <div class="welcome-name">{{ userStore.name }}</div>
         <div class="welcome-greeting">{{ greetingText }}，{{ encouragement }}</div>
         <div class="welcome-meta">
           <span class="streak-badge" v-if="streakDays > 0">
@@ -331,6 +331,7 @@
 import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTrainingStore } from '@/stores/training'
+import { useUserStore } from '@/stores/user'
 import { resolveAppUrls } from '@ai-sp/shared'
 import { matchPatientImage } from '@/composables/usePatientImage'
 import { fmtScore } from '@/composables/useUtils'
@@ -339,6 +340,7 @@ import { MOOC_MODULES } from '@/data/moocModules'
 
 const router = useRouter()
 const store = useTrainingStore()
+const userStore = useUserStore()
 
 const urls = resolveAppUrls()
 
