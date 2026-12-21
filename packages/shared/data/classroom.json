@@ -335,7 +335,7 @@
           "options": [
             {
               "key": "A",
-              "text": "低衰减斑块（Low-attenuation plaque）"
+              "text": "低密度斑块（Low-density plaque）"
             },
             {
               "key": "B",
@@ -356,7 +356,7 @@
             "C",
             "D"
           ],
-          "analysis": "低衰减斑块、正性重构、点状钙化及餐巾环征均为冠状动脉CTA高危斑块征象，本题均为阳性。",
+          "analysis": "低密度斑块、正性重构、点状钙化及餐巾环征均为冠状动脉CTA高危斑块征象，本题均为阳性。",
           "reportSampleId": "CCTA-002"
         },
         {

@@ -808,13 +808,13 @@ function buildCctaCompetitionQuestionSet(prefix) {
       id: p(5), type: 'multiple', score: 15, knowledgePoint: '斑块性质判断', optionStatGroup: '高危斑块征象',
       stem: '观察给出的冠状动脉CTA图像，你发现了哪些高危斑块的影像学特征？',
       options: [
-        { key: 'A', text: '低衰减斑块（Low-attenuation plaque）' },
+      { key: 'A', text: '低密度斑块（Low-density plaque）' },
         { key: 'B', text: '正性重构（Positive remodeling）' },
         { key: 'C', text: '点状钙化（Spotty calcification）' },
         { key: 'D', text: '餐巾环征（Napkin-ring sign）' }
       ],
       answer: ['A', 'B', 'C', 'D'],
-      analysis: '低衰减斑块、正性重构、点状钙化及餐巾环征均为冠状动脉CTA高危斑块征象，本题均为阳性。'
+      analysis: '低密度斑块、正性重构、点状钙化及餐巾环征均为冠状动脉CTA高危斑块征象，本题均为阳性。'
     },
     {
       id: p(6), type: 'single', score: 15, knowledgePoint: '狭窄程度分级',
