@@ -9,7 +9,7 @@
             <circle cx="12" cy="7" r="4"/>
           </svg>
         </div>
-        <div class="welcome-name">张梓墨</div>
+        <div class="welcome-name">43323102</div>
         <div class="welcome-greeting">{{ greetingText }}，{{ encouragement }}</div>
         <div class="welcome-meta">
           <span class="streak-badge" v-if="streakDays > 0">

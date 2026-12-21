@@ -634,6 +634,223 @@ export const CCTA_SAMPLES = [
           "/data/imaging-samples/CCTA-001/phase43-223.jpg",
           "/data/imaging-samples/CCTA-001/phase43-224.jpg"
         ]
+      },
+      {
+        "key": "straight-lad",
+        "name": "LAD 血管拉直",
+        "en": "LAD · Straightened",
+        "frames": 15,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-001/straight-lad-001.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-002.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-003.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-004.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-005.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-006.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-007.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-008.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-009.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-010.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-011.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-012.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-013.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-014.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lad-015.jpg"
+        ]
+      },
+      {
+        "key": "straight-d1",
+        "name": "D1 血管拉直",
+        "en": "D1 · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-001/straight-d1-001.jpg",
+          "/data/imaging-samples/CCTA-001/straight-d1-002.jpg",
+          "/data/imaging-samples/CCTA-001/straight-d1-003.jpg",
+          "/data/imaging-samples/CCTA-001/straight-d1-004.jpg",
+          "/data/imaging-samples/CCTA-001/straight-d1-005.jpg",
+          "/data/imaging-samples/CCTA-001/straight-d1-006.jpg",
+          "/data/imaging-samples/CCTA-001/straight-d1-007.jpg",
+          "/data/imaging-samples/CCTA-001/straight-d1-008.jpg",
+          "/data/imaging-samples/CCTA-001/straight-d1-009.jpg",
+          "/data/imaging-samples/CCTA-001/straight-d1-010.jpg",
+          "/data/imaging-samples/CCTA-001/straight-d1-011.jpg",
+          "/data/imaging-samples/CCTA-001/straight-d1-012.jpg"
+        ]
+      },
+      {
+        "key": "straight-lcx",
+        "name": "LCX 血管拉直",
+        "en": "LCX · Straightened",
+        "frames": 15,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-001/straight-lcx-001.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-002.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-003.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-004.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-005.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-006.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-007.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-008.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-009.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-010.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-011.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-012.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-013.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-014.jpg",
+          "/data/imaging-samples/CCTA-001/straight-lcx-015.jpg"
+        ]
+      },
+      {
+        "key": "straight-om1",
+        "name": "OM1 血管拉直",
+        "en": "OM1 · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-001/straight-om1-001.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om1-002.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om1-003.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om1-004.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om1-005.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om1-006.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om1-007.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om1-008.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om1-009.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om1-010.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om1-011.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om1-012.jpg"
+        ]
+      },
+      {
+        "key": "straight-om2",
+        "name": "OM2 血管拉直",
+        "en": "OM2 · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-001/straight-om2-001.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om2-002.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om2-003.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om2-004.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om2-005.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om2-006.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om2-007.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om2-008.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om2-009.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om2-010.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om2-011.jpg",
+          "/data/imaging-samples/CCTA-001/straight-om2-012.jpg"
+        ]
+      },
+      {
+        "key": "straight-rca",
+        "name": "RCA 血管拉直",
+        "en": "RCA · Straightened",
+        "frames": 15,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-001/straight-rca-001.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-002.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-003.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-004.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-005.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-006.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-007.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-008.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-009.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-010.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-011.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-012.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-013.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-014.jpg",
+          "/data/imaging-samples/CCTA-001/straight-rca-015.jpg"
+        ]
+      },
+      {
+        "key": "straight-r-pda",
+        "name": "R-PDA 血管拉直",
+        "en": "R-PDA · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-001/straight-r-pda-001.jpg",
+          "/data/imaging-samples/CCTA-001/straight-r-pda-002.jpg",
+          "/data/imaging-samples/CCTA-001/straight-r-pda-003.jpg",
+          "/data/imaging-samples/CCTA-001/straight-r-pda-004.jpg",
+          "/data/imaging-samples/CCTA-001/straight-r-pda-005.jpg",
+          "/data/imaging-samples/CCTA-001/straight-r-pda-006.jpg",
+          "/data/imaging-samples/CCTA-001/straight-r-pda-007.jpg",
+          "/data/imaging-samples/CCTA-001/straight-r-pda-008.jpg",
+          "/data/imaging-samples/CCTA-001/straight-r-pda-009.jpg",
+          "/data/imaging-samples/CCTA-001/straight-r-pda-010.jpg",
+          "/data/imaging-samples/CCTA-001/straight-r-pda-011.jpg",
+          "/data/imaging-samples/CCTA-001/straight-r-pda-012.jpg"
+        ]
+      },
+      {
+        "key": "vr-heart",
+        "name": "冠脉3D重建 · 心脏",
+        "en": "3D Volume · Heart",
+        "frames": 8,
+        "window": {
+          "WW": 256,
+          "WL": 128
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-001/vr-heart-001.jpg",
+          "/data/imaging-samples/CCTA-001/vr-heart-002.jpg",
+          "/data/imaging-samples/CCTA-001/vr-heart-003.jpg",
+          "/data/imaging-samples/CCTA-001/vr-heart-004.jpg",
+          "/data/imaging-samples/CCTA-001/vr-heart-005.jpg",
+          "/data/imaging-samples/CCTA-001/vr-heart-006.jpg",
+          "/data/imaging-samples/CCTA-001/vr-heart-007.jpg",
+          "/data/imaging-samples/CCTA-001/vr-heart-008.jpg"
+        ]
+      },
+      {
+        "key": "vr-coronary",
+        "name": "冠脉3D重建 · 血管树",
+        "en": "3D Volume · Coronary Tree",
+        "frames": 8,
+        "window": {
+          "WW": 256,
+          "WL": 128
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-001/vr-coronary-001.jpg",
+          "/data/imaging-samples/CCTA-001/vr-coronary-002.jpg",
+          "/data/imaging-samples/CCTA-001/vr-coronary-003.jpg",
+          "/data/imaging-samples/CCTA-001/vr-coronary-004.jpg",
+          "/data/imaging-samples/CCTA-001/vr-coronary-005.jpg",
+          "/data/imaging-samples/CCTA-001/vr-coronary-006.jpg",
+          "/data/imaging-samples/CCTA-001/vr-coronary-007.jpg",
+          "/data/imaging-samples/CCTA-001/vr-coronary-008.jpg"
+        ]
       }
     ],
     "deidentify": {
@@ -1639,6 +1856,247 @@ export const CCTA_SAMPLES = [
           "/data/imaging-samples/CCTA-002/thick-069.jpg",
           "/data/imaging-samples/CCTA-002/thick-070.jpg"
         ]
+      },
+      {
+        "key": "straight-lad",
+        "name": "LAD 血管拉直",
+        "en": "LAD · Straightened",
+        "frames": 15,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-002/straight-lad-001.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-002.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-003.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-004.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-005.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-006.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-007.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-008.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-009.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-010.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-011.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-012.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-013.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-014.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lad-015.jpg"
+        ]
+      },
+      {
+        "key": "straight-d1",
+        "name": "D1 血管拉直",
+        "en": "D1 · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-002/straight-d1-001.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d1-002.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d1-003.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d1-004.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d1-005.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d1-006.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d1-007.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d1-008.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d1-009.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d1-010.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d1-011.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d1-012.jpg"
+        ]
+      },
+      {
+        "key": "straight-d2",
+        "name": "D2 血管拉直",
+        "en": "D2 · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-002/straight-d2-001.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d2-002.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d2-003.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d2-004.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d2-005.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d2-006.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d2-007.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d2-008.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d2-009.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d2-010.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d2-011.jpg",
+          "/data/imaging-samples/CCTA-002/straight-d2-012.jpg"
+        ]
+      },
+      {
+        "key": "straight-lcx",
+        "name": "LCX 血管拉直",
+        "en": "LCX · Straightened",
+        "frames": 15,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-002/straight-lcx-001.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-002.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-003.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-004.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-005.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-006.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-007.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-008.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-009.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-010.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-011.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-012.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-013.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-014.jpg",
+          "/data/imaging-samples/CCTA-002/straight-lcx-015.jpg"
+        ]
+      },
+      {
+        "key": "straight-om1",
+        "name": "OM1 血管拉直",
+        "en": "OM1 · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-002/straight-om1-001.jpg",
+          "/data/imaging-samples/CCTA-002/straight-om1-002.jpg",
+          "/data/imaging-samples/CCTA-002/straight-om1-003.jpg",
+          "/data/imaging-samples/CCTA-002/straight-om1-004.jpg",
+          "/data/imaging-samples/CCTA-002/straight-om1-005.jpg",
+          "/data/imaging-samples/CCTA-002/straight-om1-006.jpg",
+          "/data/imaging-samples/CCTA-002/straight-om1-007.jpg",
+          "/data/imaging-samples/CCTA-002/straight-om1-008.jpg",
+          "/data/imaging-samples/CCTA-002/straight-om1-009.jpg",
+          "/data/imaging-samples/CCTA-002/straight-om1-010.jpg",
+          "/data/imaging-samples/CCTA-002/straight-om1-011.jpg",
+          "/data/imaging-samples/CCTA-002/straight-om1-012.jpg"
+        ]
+      },
+      {
+        "key": "straight-rca",
+        "name": "RCA 血管拉直",
+        "en": "RCA · Straightened",
+        "frames": 15,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-002/straight-rca-001.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-002.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-003.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-004.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-005.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-006.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-007.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-008.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-009.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-010.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-011.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-012.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-013.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-014.jpg",
+          "/data/imaging-samples/CCTA-002/straight-rca-015.jpg"
+        ]
+      },
+      {
+        "key": "straight-r-pda",
+        "name": "R-PDA 血管拉直",
+        "en": "R-PDA · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-002/straight-r-pda-001.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-pda-002.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-pda-003.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-pda-004.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-pda-005.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-pda-006.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-pda-007.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-pda-008.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-pda-009.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-pda-010.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-pda-011.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-pda-012.jpg"
+        ]
+      },
+      {
+        "key": "straight-r-plb",
+        "name": "R-PLB 血管拉直",
+        "en": "R-PLB · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-002/straight-r-plb-001.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-plb-002.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-plb-003.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-plb-004.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-plb-005.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-plb-006.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-plb-007.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-plb-008.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-plb-009.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-plb-010.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-plb-011.jpg",
+          "/data/imaging-samples/CCTA-002/straight-r-plb-012.jpg"
+        ]
+      },
+      {
+        "key": "vr-heart",
+        "name": "冠脉3D重建 · 心脏",
+        "en": "3D Volume · Heart",
+        "frames": 8,
+        "window": {
+          "WW": 256,
+          "WL": 128
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-002/vr-heart-001.jpg",
+          "/data/imaging-samples/CCTA-002/vr-heart-002.jpg",
+          "/data/imaging-samples/CCTA-002/vr-heart-003.jpg",
+          "/data/imaging-samples/CCTA-002/vr-heart-004.jpg",
+          "/data/imaging-samples/CCTA-002/vr-heart-005.jpg",
+          "/data/imaging-samples/CCTA-002/vr-heart-006.jpg",
+          "/data/imaging-samples/CCTA-002/vr-heart-007.jpg",
+          "/data/imaging-samples/CCTA-002/vr-heart-008.jpg"
+        ]
+      },
+      {
+        "key": "vr-coronary",
+        "name": "冠脉3D重建 · 血管树",
+        "en": "3D Volume · Coronary Tree",
+        "frames": 8,
+        "window": {
+          "WW": 256,
+          "WL": 128
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-002/vr-coronary-001.jpg",
+          "/data/imaging-samples/CCTA-002/vr-coronary-002.jpg",
+          "/data/imaging-samples/CCTA-002/vr-coronary-003.jpg",
+          "/data/imaging-samples/CCTA-002/vr-coronary-004.jpg",
+          "/data/imaging-samples/CCTA-002/vr-coronary-005.jpg",
+          "/data/imaging-samples/CCTA-002/vr-coronary-006.jpg",
+          "/data/imaging-samples/CCTA-002/vr-coronary-007.jpg",
+          "/data/imaging-samples/CCTA-002/vr-coronary-008.jpg"
+        ]
       }
     ],
     "deidentify": {
@@ -2493,6 +2951,271 @@ export const CCTA_SAMPLES = [
           "/data/imaging-samples/CCTA-003/thick-041.jpg",
           "/data/imaging-samples/CCTA-003/thick-042.jpg",
           "/data/imaging-samples/CCTA-003/thick-043.jpg"
+        ]
+      },
+      {
+        "key": "straight-lad",
+        "name": "LAD 血管拉直",
+        "en": "LAD · Straightened",
+        "frames": 15,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-003/straight-lad-001.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-002.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-003.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-004.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-005.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-006.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-007.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-008.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-009.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-010.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-011.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-012.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-013.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-014.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lad-015.jpg"
+        ]
+      },
+      {
+        "key": "straight-d1",
+        "name": "D1 血管拉直",
+        "en": "D1 · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-003/straight-d1-001.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d1-002.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d1-003.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d1-004.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d1-005.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d1-006.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d1-007.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d1-008.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d1-009.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d1-010.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d1-011.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d1-012.jpg"
+        ]
+      },
+      {
+        "key": "straight-d2",
+        "name": "D2 血管拉直",
+        "en": "D2 · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-003/straight-d2-001.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d2-002.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d2-003.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d2-004.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d2-005.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d2-006.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d2-007.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d2-008.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d2-009.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d2-010.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d2-011.jpg",
+          "/data/imaging-samples/CCTA-003/straight-d2-012.jpg"
+        ]
+      },
+      {
+        "key": "straight-lcx",
+        "name": "LCX 血管拉直",
+        "en": "LCX · Straightened",
+        "frames": 15,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-003/straight-lcx-001.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-002.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-003.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-004.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-005.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-006.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-007.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-008.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-009.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-010.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-011.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-012.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-013.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-014.jpg",
+          "/data/imaging-samples/CCTA-003/straight-lcx-015.jpg"
+        ]
+      },
+      {
+        "key": "straight-om1",
+        "name": "OM1 血管拉直",
+        "en": "OM1 · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-003/straight-om1-001.jpg",
+          "/data/imaging-samples/CCTA-003/straight-om1-002.jpg",
+          "/data/imaging-samples/CCTA-003/straight-om1-003.jpg",
+          "/data/imaging-samples/CCTA-003/straight-om1-004.jpg",
+          "/data/imaging-samples/CCTA-003/straight-om1-005.jpg",
+          "/data/imaging-samples/CCTA-003/straight-om1-006.jpg",
+          "/data/imaging-samples/CCTA-003/straight-om1-007.jpg",
+          "/data/imaging-samples/CCTA-003/straight-om1-008.jpg",
+          "/data/imaging-samples/CCTA-003/straight-om1-009.jpg",
+          "/data/imaging-samples/CCTA-003/straight-om1-010.jpg",
+          "/data/imaging-samples/CCTA-003/straight-om1-011.jpg",
+          "/data/imaging-samples/CCTA-003/straight-om1-012.jpg"
+        ]
+      },
+      {
+        "key": "straight-ri",
+        "name": "RI 血管拉直",
+        "en": "RI · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-003/straight-ri-001.jpg",
+          "/data/imaging-samples/CCTA-003/straight-ri-002.jpg",
+          "/data/imaging-samples/CCTA-003/straight-ri-003.jpg",
+          "/data/imaging-samples/CCTA-003/straight-ri-004.jpg",
+          "/data/imaging-samples/CCTA-003/straight-ri-005.jpg",
+          "/data/imaging-samples/CCTA-003/straight-ri-006.jpg",
+          "/data/imaging-samples/CCTA-003/straight-ri-007.jpg",
+          "/data/imaging-samples/CCTA-003/straight-ri-008.jpg",
+          "/data/imaging-samples/CCTA-003/straight-ri-009.jpg",
+          "/data/imaging-samples/CCTA-003/straight-ri-010.jpg",
+          "/data/imaging-samples/CCTA-003/straight-ri-011.jpg",
+          "/data/imaging-samples/CCTA-003/straight-ri-012.jpg"
+        ]
+      },
+      {
+        "key": "straight-rca",
+        "name": "RCA 血管拉直",
+        "en": "RCA · Straightened",
+        "frames": 15,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-003/straight-rca-001.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-002.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-003.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-004.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-005.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-006.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-007.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-008.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-009.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-010.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-011.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-012.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-013.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-014.jpg",
+          "/data/imaging-samples/CCTA-003/straight-rca-015.jpg"
+        ]
+      },
+      {
+        "key": "straight-r-pda",
+        "name": "R-PDA 血管拉直",
+        "en": "R-PDA · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-003/straight-r-pda-001.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-pda-002.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-pda-003.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-pda-004.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-pda-005.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-pda-006.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-pda-007.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-pda-008.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-pda-009.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-pda-010.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-pda-011.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-pda-012.jpg"
+        ]
+      },
+      {
+        "key": "straight-r-plb",
+        "name": "R-PLB 血管拉直",
+        "en": "R-PLB · Straightened",
+        "frames": 12,
+        "window": {
+          "WW": 800,
+          "WL": 300
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-003/straight-r-plb-001.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-plb-002.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-plb-003.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-plb-004.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-plb-005.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-plb-006.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-plb-007.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-plb-008.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-plb-009.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-plb-010.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-plb-011.jpg",
+          "/data/imaging-samples/CCTA-003/straight-r-plb-012.jpg"
+        ]
+      },
+      {
+        "key": "vr-heart",
+        "name": "冠脉3D重建 · 心脏",
+        "en": "3D Volume · Heart",
+        "frames": 8,
+        "window": {
+          "WW": 256,
+          "WL": 128
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-003/vr-heart-001.jpg",
+          "/data/imaging-samples/CCTA-003/vr-heart-002.jpg",
+          "/data/imaging-samples/CCTA-003/vr-heart-003.jpg",
+          "/data/imaging-samples/CCTA-003/vr-heart-004.jpg",
+          "/data/imaging-samples/CCTA-003/vr-heart-005.jpg",
+          "/data/imaging-samples/CCTA-003/vr-heart-006.jpg",
+          "/data/imaging-samples/CCTA-003/vr-heart-007.jpg",
+          "/data/imaging-samples/CCTA-003/vr-heart-008.jpg"
+        ]
+      },
+      {
+        "key": "vr-coronary",
+        "name": "冠脉3D重建 · 血管树",
+        "en": "3D Volume · Coronary Tree",
+        "frames": 8,
+        "window": {
+          "WW": 256,
+          "WL": 128
+        },
+        "images": [
+          "/data/imaging-samples/CCTA-003/vr-coronary-001.jpg",
+          "/data/imaging-samples/CCTA-003/vr-coronary-002.jpg",
+          "/data/imaging-samples/CCTA-003/vr-coronary-003.jpg",
+          "/data/imaging-samples/CCTA-003/vr-coronary-004.jpg",
+          "/data/imaging-samples/CCTA-003/vr-coronary-005.jpg",
+          "/data/imaging-samples/CCTA-003/vr-coronary-006.jpg",
+          "/data/imaging-samples/CCTA-003/vr-coronary-007.jpg",
+          "/data/imaging-samples/CCTA-003/vr-coronary-008.jpg"
         ]
       }
     ],

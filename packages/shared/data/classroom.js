@@ -840,24 +840,24 @@ function buildCctaCompetitionQuestionSet(prefix) {
 }
 
 // 学员目录：供「添加参课学员」弹窗检索、筛选使用；前 20 人与演示课堂的默认学员一致。
-const SEED_STUDENT_NAMES = ['徐晨慧', '张梓墨', '李思远', '王可欣', '陈一鸣', '刘雨桐', '赵子涵', '周星辰', '吴佳宁', '郑晨曦', '孙嘉怡', '林浩然', '郭雨晨', '何欣怡', '高子轩', '马思雨', '罗文博', '梁语桐', '宋知远', '唐心怡']
-const EXTRA_STUDENT_NAMES = ['赵文博', '钱雨欣', '孙铭泽', '李佳琪', '周雅静', '吴俊杰', '徐欣怡', '胡志远', '沈思琪', '陆子涵']
+// 演示学员姓名统一用 433231xx 格式的学号代替真实姓名（前 20 人：43323101–43323120；后 10 人：43323121–43323130）。
+const studentCode = n => `433231${String(n).padStart(2, '0')}`
 export const STUDENT_DIRECTORY = [
-  ...SEED_STUDENT_NAMES.map((name, i) => {
+  ...Array.from({ length: 20 }, (_, i) => {
     const no = String(i + 1).padStart(3, '0')
-    return { id: `stu-${no}`, name, studentNo: no, grade: '2024级', major: '医学影像学', phone: '1380000' + String(1000 + i) }
+    return { id: `stu-${no}`, name: studentCode(i + 1), studentNo: no, grade: '2024级', major: '医学影像学', phone: '1380000' + String(1000 + i) }
   }),
-  ...EXTRA_STUDENT_NAMES.map((name, i) => {
+  ...Array.from({ length: 10 }, (_, i) => {
     const no = String(i + 21).padStart(3, '0')
     const meta = i < 4 ? ['2023级', '医学影像学'] : i < 7 ? ['2023级', '医学影像技术'] : ['2022级', '临床医学']
-    return { id: `stu-${no}`, name, studentNo: no, grade: meta[0], major: meta[1], phone: '1380000' + String(1020 + i) }
+    return { id: `stu-${no}`, name: studentCode(i + 21), studentNo: no, grade: meta[0], major: meta[1], phone: '1380000' + String(1020 + i) }
   })
 ]
 
 /**
  * CCTA 演示课堂的阶段性作答样例：20 名学员都有第一小节提交，
  * 其中 7 人已提交两节、9 人三节全交，4 人只完成第一节；
- * 默认学员徐晨慧只提交第一节，当前第二小节开放，托管静态站可继续提交第二、第三小节。
+ * 默认学员 43323101（原演示姓名已改为学号）只提交第一节，当前第二小节开放，托管静态站可继续提交第二、第三小节。
  * 各知识点正确率、个人得分/薄弱点和逐题统计都来自真实判分函数。
  */
 function applyCctaDemoSubmissions(activity, members) {
