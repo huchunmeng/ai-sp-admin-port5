@@ -16,6 +16,7 @@ export { default as ScoreReportModal } from './ScoreReportModal.vue'
 
 export { useReportScoring } from './useReportScoring.js'
 export { sendLlm } from './llm.js'
+export { preloadFrameUrl, cachedImageUrlOf, warmImagingSample, warmHostedCctaImages } from './imagePreload.js'
 
 export {
   EXAM_SERVER, currentClientId, loadSession, saveSession, startOrResume, submitSession,
