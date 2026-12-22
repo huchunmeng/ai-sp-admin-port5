@@ -715,7 +715,7 @@ function buildCctaQuestionSet(prefix) {
     },
     {
       id: p(4), type: 'multiple', score: 10, knowledgePoint: '钙化积分与风险分层',
-      stem: '关于病例二（CCTA-002，58岁男性）的钙化积分结果，下列哪些正确？',
+      stem: '关于病例二（CCTA-002，44岁男性）的钙化积分结果，下列哪些正确？',
       options: [
         { key: 'A', text: 'LAD 159.51分，中度钙化' },
         { key: 'B', text: 'LCX 4.53分，极少钙化' },
@@ -794,7 +794,7 @@ function buildCctaCompetitionQuestionSet(prefix) {
     },
     {
       id: p(4), type: 'single', score: 15, knowledgePoint: '斑块性质判断',
-      stem: '观察给出的冠状动脉CTA图像，判断箭头所示病变属于哪种斑块？',
+      stem: '观察给出的冠状动脉CTA图像，判断LAD近段所示病变属于哪种斑块？',
       options: [
         { key: 'A', text: '钙化斑块（Calcified plaque）' },
         { key: 'B', text: '非钙化斑块（Non-calcified plaque）' },
@@ -802,11 +802,11 @@ function buildCctaCompetitionQuestionSet(prefix) {
         { key: 'D', text: '冠状动脉支架内再狭窄' }
       ],
       answer: 'C',
-      analysis: '箭头所示病变同时含有钙化成分与非钙化成分，属于混合斑块。'
+      analysis: 'LAD近段病变同时含有钙化成分与非钙化成分，属于混合斑块。'
     },
     {
       id: p(5), type: 'multiple', score: 15, knowledgePoint: '斑块性质判断', optionStatGroup: '高危斑块征象',
-      stem: '观察给出的冠状动脉CTA图像，你发现了哪些高危斑块的影像学特征？',
+      stem: '观察LAD近段冠状动脉CTA图像，你发现了哪些高危斑块的影像学特征？',
       options: [
       { key: 'A', text: '低密度斑块（Low-density plaque）' },
         { key: 'B', text: '正性重构（Positive remodeling）' },
@@ -828,13 +828,13 @@ function buildCctaCompetitionQuestionSet(prefix) {
     },
     {
       id: p(7), type: 'single', score: 25, knowledgePoint: '狭窄程度分级',
-      stem: '患者冠状动脉CTA经人工测量：参考管腔直径3.0 mm，最小管腔直径0.9 mm。AI辅助诊断系统报告：该处为轻度狭窄。请问AI的诊断结果是否正确？',
+      stem: '患者冠状动脉CTA经人工测量，参考管腔直径为3.0 mm，最小管腔直径为2.1 mm。AI辅助诊断系统报告该处为重度狭窄。请问AI的判断是否正确？',
       options: [
-        { key: 'A', text: '正确，属于轻度狭窄' }, { key: 'B', text: '不正确，属于中度狭窄' },
-        { key: 'C', text: '不正确，属于重度狭窄' }, { key: 'D', text: '无法判断，需要重新测量' }
+        { key: 'A', text: '正确，属于重度狭窄' }, { key: 'B', text: '不正确，属于中度狭窄' },
+        { key: 'C', text: '不正确，属于轻度狭窄' }, { key: 'D', text: '无法判断，需要重新测量' }
       ],
       answer: 'C',
-      analysis: '直径狭窄率=（参考管腔直径−最小管腔直径）÷参考管腔直径×100%=（3.0−0.9）÷3.0×100%=70%，属于重度狭窄；AI报告“轻度”不正确，应选C。'
+      analysis: '直径狭窄率=（参考管腔直径−最小管腔直径）÷参考管腔直径×100%=（3.0−2.1）÷3.0×100%=30%，低于50%属于轻度狭窄；AI报告“重度”不正确，应选C。'
     }
   ]
 }
@@ -924,7 +924,7 @@ function buildSeed() {
 
   // 蔡老师补充的三例冠脉CTA：教创新赛7题对应 CCTA-002；CCTA-001 / CCTA-003 目前只上传影像
   const cctaId = 'act-20261220-ccta'
-  const ccta = makeActivity(cctaId, '冠状动脉CTA读片 · 课堂教学', 'CCTA-002', '冠状动脉CTA · LAD为主多发钙化', 'ongoing', ['closed', 'open', 'open'], `${cctaId}-sec2`, '2026-12-20 16:00', null, '2026-12-20 16:00', '2026-12-20 18:40')
+  const ccta = makeActivity(cctaId, '冠状动脉CTA读片 · 课堂教学', 'CCTA-002', '冠状动脉CTA · LAD近段高危斑块', 'ongoing', ['closed', 'open', 'open'], `${cctaId}-sec2`, '2026-12-20 16:00', null, '2026-12-20 16:00', '2026-12-20 18:40')
   ccta.reportSampleIds = ['CCTA-001', 'CCTA-002', 'CCTA-003']
   ccta.questions = buildCctaCompetitionQuestionSet(cctaId).map(q => ({ ...q, reportSampleId: 'CCTA-002' }))
   ccta.sections[0].title = '第一小节 · 基础识别'

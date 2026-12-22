@@ -25,6 +25,10 @@ def main():
         manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
         thumb_dir = sample_dir / '_thumbs'
         thumb_dir.mkdir(exist_ok=True)
+        valid = {f'{s["key"]}.jpg' for s in manifest['series']}
+        for old in thumb_dir.glob('*.jpg'):
+            if old.name not in valid:
+                old.unlink()
         for series in manifest['series']:
             images = series.get('images') or []
             if not images:

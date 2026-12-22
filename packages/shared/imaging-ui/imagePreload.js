@@ -9,9 +9,11 @@
 import { reactive } from 'vue'
 import { getImagingSample } from '../data/imaging/index.js'
 
-const DB_NAME = 'ai-sp-imaging-cache-v1'
+// 2026-12-22 CCTA-002 更换为 20260614000366_NoName_v3 素材后，旧缓存里的
+// straight-*/vr-* 同名 URL 字节已经变化，必须升版本，避免继续显示旧病例影像。
+const DB_NAME = 'ai-sp-imaging-cache-v2'
 const STORE_NAME = 'frames'
-const IMAGE_RE = /\.(jpe?g|png|webp)$/i
+const IMAGE_RE = /\.(jpe?g|png|webp)(?:\?.*)?$/i
 /** 给 Vue computed 用：版本变化时触发重算 */
 const version = reactive({ n: 0 })
 const blobUrls = new Map()

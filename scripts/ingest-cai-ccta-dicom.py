@@ -40,12 +40,10 @@ SAMPLES = {
         ],
     },
     'CCTA-002': {
-        'zip': 'Case002_Anonymized.zip',
+        'zip': '20260614000366_NoName_v3.zip',
         'series': [
-            ('diastole', '0.5 x 0.5 Diastole DL CardioC 7', '冠脉CTA 0.5 mm 舒张期', 'Diastole'),
-            ('systole', '0.5 x 0.5 Systole DL CardioC 7', '冠脉CTA 0.5 mm 收缩期', 'Systole'),
-            ('fullcycle', '0.5 x 0.5 Full Cycle CardioC 5', '冠脉CTA 0.5 mm 全周期', 'Full Cycle'),
-            ('thick', '2.0 x 2.0 75%', '冠脉CTA 2.0 mm 轴位', '2.0 mm'),
+            ('calcium', 'CaSc ED 3.00 Qr36 Q2 BestDiast 73%', '钙化积分平扫', 'Calcium score'),
+            ('ssf', 'SSF', '冠脉CTA 0.6 mm 轴位', 'CCTA 0.6 mm'),
         ],
     },
     'CCTA-003': {
@@ -77,9 +75,10 @@ VESSELS = {
         ('straight-d2', 'D2', 28, 39),
         ('straight-lcx', 'LCX', 40, 54),
         ('straight-om1', 'OM1', 55, 66),
-        ('straight-rca', 'RCA', 67, 81),
-        ('straight-r-pda', 'R-PDA', 82, 93),
-        ('straight-r-plb', 'R-PLB', 94, 105),
+        ('straight-om2', 'OM2', 67, 78),
+        ('straight-rca', 'RCA', 79, 93),
+        ('straight-r-pda', 'R-PDA', 94, 105),
+        ('straight-r-plb', 'R-PLB', 106, 117),
     ],
     'CCTA-003': [
         ('straight-lad', 'LAD', 1, 15),
