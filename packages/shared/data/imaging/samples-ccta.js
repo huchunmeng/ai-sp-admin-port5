@@ -1028,7 +1028,17 @@ export const CCTA_SAMPLES = [
           "/data/imaging-samples/CCTA-002/calcium-102.jpg?v=20261222",
           "/data/imaging-samples/CCTA-002/calcium-103.jpg?v=20261222"
         ],
-        "thumbnail": "/data/imaging-samples/CCTA-002/_thumbs/calcium.jpg?v=20261222"
+        "thumbnail": "/data/imaging-samples/CCTA-002/_thumbs/calcium.jpg?v=20261222",
+        "raw": {
+          "pattern": "/data/imaging-samples/CCTA-002/calcium-%03d.bin.gz",
+          "width": 512,
+          "height": 512,
+          "pixelSpacing": [
+            0.363621,
+            0.363621
+          ],
+          "encoding": "delta-y"
+        }
       },
       {
         "key": "ssf",
@@ -1391,7 +1401,17 @@ export const CCTA_SAMPLES = [
           "/data/imaging-samples/CCTA-002/ssf-349.jpg?v=20261222",
           "/data/imaging-samples/CCTA-002/ssf-350.jpg?v=20261222"
         ],
-        "thumbnail": "/data/imaging-samples/CCTA-002/_thumbs/ssf.jpg?v=20261222"
+        "thumbnail": "/data/imaging-samples/CCTA-002/_thumbs/ssf.jpg?v=20261222",
+        "raw": {
+          "pattern": "/data/imaging-samples/CCTA-002/ssf-%03d.bin.gz",
+          "width": 512,
+          "height": 512,
+          "pixelSpacing": [
+            0.385922,
+            0.385922
+          ],
+          "encoding": "delta-y"
+        }
       },
       {
         "key": "straight-lad",

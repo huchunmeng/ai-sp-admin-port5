@@ -13,7 +13,7 @@ import { getImagingSample } from '../data/imaging/index.js'
 // straight-*/vr-* 同名 URL 字节已经变化，必须升版本，避免继续显示旧病例影像。
 const DB_NAME = 'ai-sp-imaging-cache-v2'
 const STORE_NAME = 'frames'
-const IMAGE_RE = /\.(jpe?g|png|webp)(?:\?.*)?$/i
+const IMAGE_RE = /\.(jpe?g|png|webp|bin\.gz)(?:\?.*)?$/i
 /** 给 Vue computed 用：版本变化时触发重算 */
 const version = reactive({ n: 0 })
 const blobUrls = new Map()
@@ -114,9 +114,17 @@ export async function warmImagingSample(sample) {
   if (!sample || !Array.isArray(sample.series)) return
   const urls = []
   for (const series of sample.series) {
-    if (Array.isArray(series.images)) urls.push(...series.images)
+    urls.push(...seriesFrameUrls(series))
   }
   for (const url of [...new Set(urls)]) await preloadFrameUrl(url)
+}
+
+/** 该序列真正的阅片资源：16-bit 原始像素（.bin.gz）优先，否则用 JPEG 快览。 */
+export function seriesFrameUrls(series) {
+  if (series && series.raw && series.raw.pattern && series.frames) {
+    return Array.from({ length: series.frames }, (_, i) => series.raw.pattern.replace('%03d', String(i + 1).padStart(3, '0')))
+  }
+  return Array.isArray(series && series.images) ? series.images : []
 }
 
 /**

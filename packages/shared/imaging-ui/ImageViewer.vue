@@ -1,25 +1,14 @@
 <template>
   <div class="rwb-pacs">
-    <!-- JPEG 序列（无原始16-bit DICOM）也能应用窗宽窗位：用 SVG 线性分量传递做近似重建 -->
-    <svg class="rwb-window-defs" width="0" height="0" aria-hidden="true" focusable="false">
-      <defs>
-        <filter :id="windowFilterId" color-interpolation-filters="sRGB">
-          <feComponentTransfer>
-            <feFuncR type="linear" :slope="jpegWindow.slope" :intercept="jpegWindow.intercept" />
-            <feFuncG type="linear" :slope="jpegWindow.slope" :intercept="jpegWindow.intercept" />
-            <feFuncB type="linear" :slope="jpegWindow.slope" :intercept="jpegWindow.intercept" />
-            <feFuncA type="identity" />
-          </feComponentTransfer>
-        </filter>
-      </defs>
-    </svg>
     <!-- ══ 工具条：按真实阅片工具的结构组织（序列 / 窗宽窗位 / 翻层 / 布局 / 测量）══ -->
     <div class="rwb-tool">
       <div class="rwb-tool-group">
-        <span class="rwb-tool-label">窗宽窗位</span>
+        <button class="rwb-tool-btn" :class="{ active: windowing }" :disabled="!canWindow"
+                :title="canWindow ? '开启后按住左键拖动调窗；任意模式下也可直接右键拖动。水平=窗宽，垂直=窗位' : windowUnavailableTitle"
+                @click="toggleWindowing"><i class="fa-solid fa-sliders"></i> 窗宽窗位</button>
         <button v-for="w in windowPresets" :key="w.WW + '-' + w.WL" class="rwb-tool-btn"
-                :class="{ active: isActiveWindow(w) }" :disabled="hasRaw && rawUnsupported"
-                :title="(hasRaw && rawUnsupported) ? '当前浏览器不支持 16 位影像解码' : `W ${w.WW} · L ${w.WL}`"
+                :class="{ active: isActiveWindow(w) }" :disabled="!canWindow"
+                :title="canWindow ? `W ${w.WW} · L ${w.WL}` : windowUnavailableTitle"
                 @click="applyWindow(w)">{{ w.name }}</button>
       </div>
       <div class="rwb-tool-sep"></div>
@@ -54,7 +43,7 @@
           <i class="fa-solid fa-rotate-left"></i> 复位
         </button>
       </div>
-      <span class="rwb-tool-hint">滚轮 / ↑↓ 翻层面</span>
+      <span class="rwb-tool-hint">右键拖动调窗宽窗位 · 滚轮 / ↑↓ 翻层面</span>
     </div>
 
     <div class="rwb-body">
@@ -76,7 +65,7 @@
 
       <!-- ══ 右：影像区 ══ -->
       <div class="rwb-viewport">
-        <div v-if="activeView" class="rwb-canvas" :class="{ 'is-zoom': zooming, 'is-measure': measuring }"
+        <div v-if="activeView" class="rwb-canvas" :class="{ 'is-zoom': zooming, 'is-measure': measuring, 'is-window': windowing || !!windowDrag }"
              tabindex="0" :title="canvasTitle"
              @wheel.prevent="onCanvasWheel($event)"
              @keydown.up.prevent="step(activeIndex, -1)"
@@ -85,6 +74,7 @@
              @mousemove="onCanvasMove"
              @mouseup="onCanvasUp"
              @mouseleave="onCanvasUp"
+             @contextmenu.prevent
              @click="onCanvasClick(activeIndex, $event)">
           <!-- 缩放/平移只作用在这一层；四角信息与工具栏不跟着缩 -->
           <div v-if="hasRaw || currentImage" class="rwb-stage" :style="{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }">
@@ -95,7 +85,6 @@
                  ⚠️ 必须禁用原生拖拽：<img> 上按住拖动会触发浏览器的"拖图片"，
                  看着就像在平移影像，测量也因此起不来（canvas 无此问题） -->
             <img v-else ref="imgEl" class="rwb-pixel" :src="currentImage" :alt="activeView.name"
-                 :style="jpegWindowStyle"
                  draggable="false" decoding="async" fetchpriority="high" @dragstart.prevent @load="onImgLoad">
 
             <!-- 测量标注：有 PixelSpacing 出毫米，没有则出像素；随影像一起缩放 -->
@@ -167,7 +156,7 @@
 <script setup>
 import { computed, reactive, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { seriesListOf, studentTitleOf } from '@ai-sp/shared/imaging'
-import { cachedImageUrlOf, preloadFrameUrl } from './imagePreload.js'
+import { cachedImageUrlOf, preloadFrameUrl, seriesFrameUrls } from './imagePreload.js'
 
 const props = defineProps({
   /** 题库样本（`series` 为有序数组，数量随病例变） */
@@ -213,7 +202,7 @@ const windowPresets = computed(() => {
       ? [{ name: '窄窗（高对比）', WW: Math.round(own.WW * 0.55), WL: own.WL },
          { name: '宽窗（低对比）', WW: Math.round(own.WW * 1.8), WL: own.WL }]
       : BUILTIN_WINDOWS.filter(w => w.WW !== own.WW || w.WL !== own.WL)
-    // 另给所有序列一档更窄（高对比）/更宽（低对比），JPEG 序列也能直接点选调对比度。
+    // CT 原始像素序列另给一档更窄（高对比）/更宽（低对比），方便快速对比。
     const contrast = props.sample.modality === 'MR' ? [] : [
       { name: '窄窗（高对比）', WW: Math.round(own.WW * 0.65), WL: own.WL },
       { name: '宽窗（低对比）', WW: Math.round(own.WW * 1.5), WL: own.WL }
@@ -227,27 +216,6 @@ const currentWindow = computed(() => {
   return windowOverride[key] || (activeView.value && activeView.value.window) || { WW: '—', WL: '—' }
 })
 const isActiveWindow = w => currentWindow.value.WW === w.WW && currentWindow.value.WL === w.WL
-const windowFilterId = `rwb-window-${Math.random().toString(36).slice(2)}`
-/**
- * JPEG 是按原始窗宽窗位渲染过的 8bit 图。切到新的 W/L 时，用原窗近似还原灰度，
- * 再按目标窗线性映射（高于/低于范围由 SVG clipping 自动截断），用于对比度调整演示。
- */
-const jpegWindow = computed(() => {
-  const v = activeView.value
-  const own = v && v.window
-  if (!own || !v.images || !v.images.length) return { slope: 1, intercept: 0 }
-  const ww0 = Number(own.WW), wl0 = Number(own.WL)
-  const ww = Number(currentWindow.value.WW), wl = Number(currentWindow.value.WL)
-  if (!ww0 || !ww || wl === '—') return { slope: 1, intercept: 0 }
-  const slope = ww0 / ww
-  const intercept = (wl0 - wl + (ww - ww0) / 2) / ww
-  return { slope, intercept }
-})
-const jpegWindowStyle = computed(() => {
-  const { slope, intercept } = jpegWindow.value
-  if (Math.abs(slope - 1) < 1e-6 && Math.abs(intercept) < 1e-6) return {}
-  return { filter: `url(#${windowFilterId})` }
-})
 function applyWindow(w) {
   if (activeView.value) windowOverride[activeView.value.key] = { WW: w.WW, WL: w.WL }
 }
@@ -255,6 +223,10 @@ function applyWindow(w) {
 /** 浏览器不支持 16-bit 解码时的降级标记（O5：在线考试无法约束浏览器） */
 const rawUnsupported = ref(false)
 const hasRaw = computed(() => !!(activeView.value && activeView.value.raw))
+const canWindow = computed(() => hasRaw.value && !rawUnsupported.value)
+const windowUnavailableTitle = computed(() => rawUnsupported.value
+  ? '当前浏览器不支持 16 位影像解码，无法真实调窗'
+  : '该序列是已渲染的 8-bit 图像，没有原始灰度值，不能真实调窗；请切到钙化积分平扫或冠脉CTA 0.6 mm 轴位')
 /** canvas 尺寸用当前序列的原始像素尺寸 */
 const rawMeta = computed(() => {
   const r = (activeView.value && activeView.value.raw) || {}
@@ -288,6 +260,7 @@ const measures = ref([])
 const dragFrom = ref(null)
 /** 原始像素缓存：`key:slice` → Int16Array */
 const rawCache = new Map()
+const rawPending = new Map()
 /** 已解出来的当前帧像素（供测量换算用，避免重复拉） */
 let currentPixels = null
 
@@ -321,13 +294,23 @@ async function inflateGzip(u8) {
   }
 }
 
-/** gzip 字节 → Int16Array 像素；无法解码时返回 null */
-async function decodeRaw(buf) {
+/** gzip 字节 → Int16Array 像素；无法解码时返回 null。encoding='delta-y' 时还原逐行差分。 */
+async function decodeRaw(buf, rawCfg = null) {
   const u8 = new Uint8Array(buf)
   const isGzip = u8.length > 2 && u8[0] === 0x1f && u8[1] === 0x8b
   const out = isGzip ? await inflateGzip(u8) : u8   // 服务端若已解压则直接按像素读
   if (!out) return null
-  return new Int16Array(out.buffer, out.byteOffset, Math.floor(out.byteLength / 2))
+  const px = new Int16Array(out.buffer, out.byteOffset, Math.floor(out.byteLength / 2))
+  const r = rawCfg || {}
+  if (r.encoding === 'delta-y') {
+    const w = Number(r.width) || 0, h = Number(r.height) || 0
+    if (!w || !h || px.length < w * h) return null
+    for (let y = 1; y < h; y++) {
+      const row = y * w
+      for (let x = 0; x < w; x++) px[row + x] = px[row + x] + px[row - w + x]
+    }
+  }
+  return px
 }
 
 /** 取一帧原始像素：先查缓存，否则下载 .bin.gz 并解压 */
@@ -336,12 +319,24 @@ async function fetchPixels(vi) {
   if (!v || !v.raw) return null
   const ck = `${v.key}:${layerOf(vi)}`
   if (rawCache.has(ck)) return rawCache.get(ck)
-  const resp = await fetch(rawUrlOf(vi))
-  if (!resp.ok) return null
-  const px = await decodeRaw(await resp.arrayBuffer())
-  if (!px) { rawUnsupported.value = true; return null }
-  rawCache.set(ck, px)
-  return px
+  if (rawPending.has(ck)) return rawPending.get(ck)
+  const task = (async () => {
+    const url = rawUrlOf(vi)
+    let src = cachedImageUrlOf(url)
+    if (!src) src = await preloadFrameUrl(url)
+    const resp = await fetch(src || url)
+    if (!resp.ok) return null
+    const px = await decodeRaw(await resp.arrayBuffer(), v.raw)
+    if (!px) { rawUnsupported.value = true; return null }
+    rawCache.set(ck, px)
+    return px
+  })()
+  rawPending.set(ck, task)
+  task.then(
+    () => { if (rawPending.get(ck) === task) rawPending.delete(ck) },
+    () => { if (rawPending.get(ck) === task) rawPending.delete(ck) }
+  )
+  return task
 }
 
 /** 按当前窗宽窗位把 16-bit 像素画到 canvas */
@@ -366,9 +361,16 @@ function drawCanvas(px) {
   currentPixels = px
 }
 
+let rawDrawSeq = 0
 async function refreshRaw() {
-  if (!hasRaw.value) { rawUnsupported.value = false; currentPixels = null; return }
-  const px = await fetchPixels(activeIndex.value)
+  if (!hasRaw.value) { rawDrawSeq++; rawUnsupported.value = false; currentPixels = null; return }
+  const seq = ++rawDrawSeq
+  const vi = activeIndex.value
+  const key = activeView.value.key
+  const atLayer = layerOf(vi)
+  const px = await fetchPixels(vi)
+  // 连续翻层 / 调窗时可能同时有多帧在途：只允许最新章节落到 canvas。
+  if (seq !== rawDrawSeq || !hasRaw.value || !activeView.value || activeView.value.key !== key || layerOf(activeIndex.value) !== atLayer) return
   if (px) drawCanvas(px)
 }
 
@@ -468,6 +470,8 @@ function selectView(vi) {
   if (vi !== activeIndex.value) {
     resetZoom()
     zooming.value = false
+    windowDrag.value = null
+    if (!views.value[vi] || !views.value[vi].raw) windowing.value = false
   }
   activeIndex.value = vi
 }
@@ -508,7 +512,7 @@ function onWheel(vi, e) {
 /** 点画布左半 = 上一张、右半 = 下一张（没有滚轮时的等价操作）；
  *  缩放/测量模式下不翻层，拖动过也不算点击 */
 function onCanvasClick(vi, e) {
-  if (zooming.value || measuring.value || dragMoved.value) { dragMoved.value = false; return }
+  if (zooming.value || measuring.value || windowing.value || windowDrag.value || dragMoved.value) { dragMoved.value = false; return }
   const rect = e.currentTarget.getBoundingClientRect()
   step(vi, e.clientX - rect.left < rect.width / 2 ? -1 : 1)
 }
@@ -517,6 +521,9 @@ function onCanvasClick(vi, e) {
 const zoom = ref(1)
 const pan = reactive({ x: 0, y: 0 })
 const zooming = ref(false)
+/** 调窗工具：开启后左键拖动调当前序列的窗宽窗位；右键在任意模式下也可直接调。 */
+const windowing = ref(false)
+const windowDrag = ref(null)
 const panFrom = ref(null)
 /** 拖动过就不算"点击"，避免平移完顺手翻了一层 */
 const dragMoved = ref(false)
@@ -525,21 +532,55 @@ const canZoom = computed(() => !!(hasRaw.value || currentImage.value))
 const canvasTitle = computed(() => {
   if (zooming.value) return '滚轮缩放（以画面中心为锚点）· 按住拖动平移'
   if (measuring.value) return '按住拖动即可量长度'
-  return frameCount.value > 1 ? '滚轮翻层面 / ↑↓ 键；点左半屏上一张、右半屏下一张' : '单帧图像'
+  if (windowing.value) return '按住左键拖动调窗宽窗位（水平=窗宽，垂直=窗位；按住 Shift 微调）'
+  const base = frameCount.value > 1 ? '滚轮翻层面 / ↑↓ 键；点左半屏上一张、右半屏下一张' : '单帧图像'
+  return canWindow.value ? `右键拖动调窗宽窗位 · ${base}` : base
 })
 
 const clampZoom = z => Math.min(8, Math.max(0.25, Math.round(z * 100) / 100))
 function resetZoom() { zoom.value = 1; pan.x = 0; pan.y = 0 }
 
-/** 测量与缩放是互斥工具（一次只用一种鼠标行为） */
+/** 测量、缩放、调窗是互斥工具（一次只用一种鼠标行为） */
 function toggleZoom() {
   zooming.value = !zooming.value
   resetZoom()
-  if (zooming.value) { measuring.value = false; measures.value = [] }
+  windowDrag.value = null
+  if (zooming.value) { measuring.value = false; windowing.value = false; measures.value = [] }
 }
 function toggleMeasure() {
   measuring.value = !measuring.value
-  if (measuring.value) { zooming.value = false; resetZoom() }
+  windowDrag.value = null
+  if (measuring.value) { zooming.value = false; windowing.value = false; resetZoom() }
+}
+function toggleWindowing() {
+  if (!canWindow.value) { windowing.value = false; return }
+  windowing.value = !windowing.value
+  windowDrag.value = null
+  if (windowing.value) { measuring.value = false; zooming.value = false; resetZoom() }
+}
+
+/** 标准 PACS 调窗：水平拖 = 调窗宽（越宽对比越低），垂直拖 = 调窗位（越上越亮）。 */
+function startWindowDrag(e) {
+  if (!canWindow.value || !activeView.value) return
+  e.preventDefault()
+  const cur = currentWindow.value
+  const own = activeView.value.window || {}
+  windowDrag.value = {
+    key: activeView.value.key,
+    x: e.clientX, y: e.clientY,
+    ww: Number(cur.WW) || Number(own.WW) || 400,
+    wl: Number(cur.WL) || Number(own.WL) || 0
+  }
+}
+function moveWindowDrag(e) {
+  const d = windowDrag.value
+  if (!d) return
+  const dx = e.clientX - d.x, dy = e.clientY - d.y
+  if (Math.abs(dx) + Math.abs(dy) > 2) dragMoved.value = true
+  const fine = e.shiftKey ? 0.25 : 1
+  const ww = Math.min(20000, Math.max(1, Math.round(d.ww + dx * 4 * fine)))
+  const wl = Math.min(20000, Math.max(-20000, Math.round(d.wl - dy * 2 * fine)))
+  windowOverride[d.key] = { WW: ww, WL: wl }
 }
 
 /** 滚轮：缩放模式下缩放，否则翻层 */
@@ -556,6 +597,16 @@ function onCanvasWheel(e) {
 
 function onCanvasDown(e) {
   dragMoved.value = false
+  if (e.button === 2) {
+    // 右键拖动不依赖工具开关，阅片时随时可用；同时阻止浏览器右键菜单。
+    startWindowDrag(e)
+    return
+  }
+  if (e.button !== 0) return
+  if (windowing.value && canWindow.value) {
+    startWindowDrag(e)
+    return
+  }
   if (measuring.value) {
     e.preventDefault()   // 阻止原生图片拖拽/选中，否则 JPEG 序列上会变成"拖图片"
     measureStart(e)
@@ -564,6 +615,7 @@ function onCanvasDown(e) {
   if (zooming.value) panFrom.value = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }
 }
 function onCanvasMove(e) {
+  if (windowDrag.value) { moveWindowDrag(e); return }
   if (panFrom.value) {
     const dx = e.clientX - panFrom.value.x
     const dy = e.clientY - panFrom.value.y
@@ -575,6 +627,7 @@ function onCanvasMove(e) {
   if (measuring.value) measureMove(e)
 }
 function onCanvasUp() {
+  if (windowDrag.value) { windowDrag.value = null; return }
   panFrom.value = null
   if (measuring.value) measureEnd()
 }
@@ -604,6 +657,8 @@ watch(() => props.sample.id, () => {
   measures.value = []
   resetZoom()
   zooming.value = false
+  windowing.value = false
+  windowDrag.value = null
   ensureLayers()
   startBackgroundPreload()
 })
@@ -617,12 +672,12 @@ let preloadRunToken = 0
 /** 主窗口逐帧切换用：提前缓存前后相邻帧，避免每次翻层/滚轮都等网络。 */
 function prefetchAdjacentFrames() {
   const v = activeView.value
-  const imgs = (v && v.images) || []
-  if (!imgs.length) return
+  const urls = v ? seriesFrameUrls(v) : []
+  if (!urls.length) return
   const cur = Math.max(0, (layer[v.key] || 1) - 1)
   for (const offset of [1, 2, -1, -2]) {
     const idx = cur + offset
-    if (idx >= 0 && idx < imgs.length) preloadFrameUrl(imgs[idx])
+    if (idx >= 0 && idx < urls.length) preloadFrameUrl(urls[idx])
   }
 }
 /**
@@ -634,9 +689,9 @@ function startBackgroundPreload() {
   const token = ++preloadRunToken
   const active = activeView.value
   const urls = []
-  if (active && active.images) urls.push(...active.images)
+  if (active) urls.push(...seriesFrameUrls(active))
   for (const v of views.value) {
-    if (v !== active && v.images && v.images.length) urls.push(...v.images)
+    if (v !== active) urls.push(...seriesFrameUrls(v))
   }
   void (async () => {
     for (const url of [...new Set(urls)]) {
@@ -660,8 +715,6 @@ onBeforeUnmount(() => {
 <style scoped>
 /* ══ PACS 式阅片工具（2026-09-20 批注 3：「按 PACS 的要求做成真实的阅片工具结构」）══ */
 .rwb-pacs { display: flex; flex-direction: column; background: #0b0d10; }
-.rwb-window-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
-
 /* 工具条 */
 .rwb-tool {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -720,6 +773,7 @@ onBeforeUnmount(() => {
 }
 .rwb-canvas.is-zoom { cursor: grab; }
 .rwb-canvas.is-zoom:active { cursor: grabbing; }
+.rwb-canvas.is-window { cursor: crosshair; }
 /* O5：16-bit 解码不可用时的只读降级提示 */
 .rwb-rawfallback {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);

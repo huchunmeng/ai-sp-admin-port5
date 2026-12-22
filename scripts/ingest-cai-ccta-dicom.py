@@ -5,6 +5,7 @@
 
 产出到 apps/admin/public/data/imaging-samples/<sample>/：
   <key>-NNN.jpg    已按 DICOM WindowCenter/WindowWidth 渲染的 8-bit 灰阶 JPEG
+  <key>-NNN.bin.gz CCTA-002 的 calcium/ssf 轴位额外导出 16-bit HU 原始像素（delta-y + gzip），用于真实调窗
   _ccta_ingest.json  来源系列、排序、窗宽窗位、层数等追溯信息（应用不读取）
 
 用法（在 ai-sp-admin-port5 根目录）：
@@ -15,6 +16,7 @@
 """
 import argparse
 import csv
+import gzip
 import json
 import os
 import sys
@@ -97,6 +99,10 @@ TAGS = ['SeriesInstanceUID', 'SeriesDescription', 'SeriesNumber', 'InstanceNumbe
         'ImagePositionPatient', 'WindowCenter', 'WindowWidth', 'ImageType', 'Rows', 'Columns',
         'PhotometricInterpretation']
 
+# 2026-12-22：CCTA-002 新素材的轴位原图为 16-bit Signed，且同时保留原始灰度值。
+# 仅这两个固定尺寸的轴位序列可走浏览器 canvas 真实 HU 调窗（拉直图尺寸逐帧不同，仍用 JPEG 快览）。
+RAW_PIXEL_KEYS = {'CCTA-002': {'calcium', 'ssf'}}
+
 
 def read_entry_header(zf, info):
     with zf.open(info) as fh:
@@ -137,8 +143,9 @@ def main():
             raise FileNotFoundError(zp)
         out = out_root / sid
         out.mkdir(parents=True, exist_ok=True)
-        for old in out.glob('*.jpg'):
-            old.unlink()
+        for pattern in ('*.jpg', '*.bin.gz'):
+            for old in out.glob(pattern):
+                old.unlink()
         zf = zipfile.ZipFile(zp)
         by_series = {}
         for info in zf.infolist():
@@ -186,6 +193,7 @@ def main():
             if not ww:
                 raise RuntimeError(f'{sid}/{desc}: DICOM 缺 WindowCenter/WindowWidth')
             paths = []
+            raw_meta = None
             for i, (_, __, info) in enumerate(files, 1):
                 with zf.open(info) as fh:
                     ds = pydicom.dcmread(fh, force=True)
@@ -199,6 +207,25 @@ def main():
                 fname = f'{key}-{i:03d}.jpg'
                 Image.fromarray(arr, mode='L').save(out / fname, format='JPEG', quality=88, optimize=True)
                 paths.append(f'/data/imaging-samples/{sid}/{fname}')
+                if key in RAW_PIXEL_KEYS.get(sid, set()):
+                    # 真实调窗需要原始灰度，不能从已截断的 8-bit JPEG 反推。
+                    # 以有符号 int16 存 HU；第一行存原值、其余行存与上一行的差值，再 gzip。
+                    hu = np.clip(np.rint(a), -32768, 32767).astype(np.int32)
+                    diff = np.empty_like(hu)
+                    diff[0] = hu[0]
+                    diff[1:] = hu[1:] - hu[:-1]
+                    if int(diff.min()) < -32768 or int(diff.max()) > 32767:
+                        raise RuntimeError(f'{sid}/{key}: int16 差值溢出')
+                    with gzip.open(out / f'{key}-{i:03d}.bin.gz', 'wb', compresslevel=6) as gz:
+                        gz.write(diff.astype('<i2').tobytes())
+            if key in RAW_PIXEL_KEYS.get(sid, set()):
+                ps = [float(v) for v in getattr(ds, 'PixelSpacing', [1, 1])]
+                raw_meta = {
+                    'pattern': f'/data/imaging-samples/{sid}/{key}-%03d.bin.gz',
+                    'width': source['cols'], 'height': source['rows'],
+                    'pixelSpacing': [round(ps[0], 6), round(ps[1], 6)],
+                    'encoding': 'delta-y',
+                }
             manifest['series'].append({
                 'key': key, 'name': name, 'en': en, 'frames': len(files),
                 'seriesUID': uid, 'seriesNumber': source['number'],
@@ -206,6 +233,7 @@ def main():
                 'rows': source['rows'], 'cols': source['cols'],
                 'firstZ': files[0][0], 'lastZ': files[-1][0],
                 'images': paths,
+                **({'raw': raw_meta} if raw_meta else {}),
             })
             print(f'{sid} {key}: {len(files)} frames, window {ww}/{wc}, rows {source["rows"]} cols {source["cols"]}', flush=True)
 
