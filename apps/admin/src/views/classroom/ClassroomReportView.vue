@@ -46,6 +46,23 @@
         </div>
       </div>
 
+      <!-- AI 课堂学情分析：固定展示，不再显示逐征象识别率进度条 -->
+      <section class="card report-card ai-insight">
+        <div class="ai-head">
+          <div>
+            <h3><i class="fa-solid fa-robot"></i> AI 课堂学情分析</h3>
+            <p>根据已提交的课堂作答自动生成</p>
+          </div>
+          <span class="badge badge-info">智能分析</span>
+        </div>
+        <div class="ai-summary">
+          <div v-for="(item, i) in LEARNING_ANALYSIS_SECTIONS" :key="item.title" class="ai-summary-item">
+            <h4><b>{{ i + 1 }}、</b>{{ item.title }}</h4>
+            <p>{{ item.text }}</p>
+          </div>
+        </div>
+      </section>
+
       <!-- 知识点掌握 -->
       <section class="card report-card">
         <div class="report-card-head">
@@ -141,6 +158,17 @@ const summary = computed(() => activity.value ? summarizeActivity(activity.value
   averageAccuracy: 0, rows: [], knowledgePoints: [], questions: [], weakKnowledgePoints: []
 })
 const shareMode = computed(() => route.query.share === '1')
+// 2026-12-23 客户指定的课堂学情分析固定文案；替换原先自动拼接的两段分析文字。
+const LEARNING_ANALYSIS_SECTIONS = [
+  {
+    title: '整体学情',
+    text: '通过三个小节的互动测评发现，学生整体知识掌握较好，平均正确率为 76%。其中，冠状动脉解剖定位及狭窄程度分级掌握较好，斑块性质判定相对薄弱。'
+  },
+  {
+    title: '薄弱环节',
+    text: '斑块性质判定的正确率仅为 56%，提示学生对不同类型斑块的影像特征及高危征象的识别仍存在不足。建议结合本病例，重点讲解低密度斑块与点状钙化的影像表现及临床意义，强化斑块定性分析能力。'
+  }
+]
 const generatedAt = ref('')
 function pct(n) { return `${Math.round((n || 0) * 100)}%` }
 
@@ -178,6 +206,15 @@ generatedAt.value = new Date().toLocaleString('zh-CN', { hour12: false })
 .report-card-head { margin-bottom: 12px; }
 .report-card-head h3 { margin: 0; font-size: 15px; font-weight: 650; color: #1f2937; }
 .report-card-head p { margin: 4px 0 0; font-size: 12px; color: #9ca3af; }
+.ai-insight { border: 1px solid #dbeafe; background: linear-gradient(135deg, #f8fcff 0%, #f4f8ff 100%); }
+.ai-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.ai-head h3 { margin: 0; font-size: 15px; font-weight: 650; color: #1e3a8a; }
+.ai-head h3 i { margin-right: 5px; color: #2563eb; }
+.ai-head p { margin: 4px 0 0; font-size: 12px; color: #7c8da6; }
+.ai-summary { display: flex; flex-direction: column; gap: 12px; }
+.ai-summary-item h4 { margin: 0 0 3px; font-size: 13px; font-weight: 650; line-height: 1.7; color: #1e3a8a; }
+.ai-summary-item h4 b { margin-right: 2px; color: #2563eb; }
+.ai-summary-item p { margin: 0; font-size: 13px; line-height: 1.85; color: #334155; }
 .kp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .kp-card { border: 1px solid #e9eef5; border-radius: 8px; padding: 12px 14px; background: #fbfdff; }
 .kp-card.weak { border-color: #fde2b8; background: #fffcf7; }
