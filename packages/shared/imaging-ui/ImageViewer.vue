@@ -1,6 +1,6 @@
 <template>
-  <div class="rwb-pacs">
-    <!-- ══ 工具条：按真实阅片工具的结构组织（序列 / 窗宽窗位 / 翻层 / 布局 / 测量）══ -->
+  <div class="rwb-pacs" :class="{ 'is-fullscreen': isFullscreen }">
+    <!-- ══ 顶部横条：窗位预设 / 翻层 / 复位 / 全屏（导航类，测量标注进右侧工具盒）══ -->
     <div class="rwb-tool">
       <div class="rwb-tool-group">
         <button class="rwb-tool-btn" :class="{ active: windowing }" :disabled="!canWindow"
@@ -29,18 +29,13 @@
       </div>
       <div class="rwb-tool-sep"></div>
       <div class="rwb-tool-group">
-        <button class="rwb-tool-btn" :class="{ active: measuring }" :disabled="!canMeasure"
-                :title="measureTitle"
-                @click="toggleMeasure">
-          <i class="fa-solid fa-ruler"></i> 测量
-        </button>
-        <button class="rwb-tool-btn" :class="{ active: zooming }" :disabled="!canZoom"
-                :title="canZoom ? '开启后：滚轮缩放（以画面中心为锚点）、按住拖动平移' : '本序列暂无可缩放的影像'"
-                @click="toggleZoom">
-          <i class="fa-solid fa-magnifying-glass-plus"></i> 缩放
-        </button>
-        <button class="rwb-tool-btn" @click="resetView" title="回到首帧并恢复默认窗">
+        <button class="rwb-tool-btn" @click="resetView" title="回到首帧并恢复默认窗、清除测量">
           <i class="fa-solid fa-rotate-left"></i> 复位
+        </button>
+        <button class="rwb-tool-btn" :class="{ active: isFullscreen }" @click="toggleFullscreen"
+                :title="isFullscreen ? '退出全屏（Esc）' : '全屏放大阅片'">
+          <i :class="isFullscreen ? 'fa-solid fa-compress' : 'fa-solid fa-expand'"></i>
+          {{ isFullscreen ? '退出' : '全屏' }}
         </button>
       </div>
       <span class="rwb-tool-hint">右键拖动调窗宽窗位 · 滚轮 / ↑↓ 翻层面</span>
@@ -52,20 +47,20 @@
         <div class="rwb-rail-head">序列 <span class="rwb-rail-n">{{ views.length }}</span></div>
         <button v-for="(v, vi) in views" :key="v.key" class="rwb-rail-item"
                 :class="{ active: vi === activeIndex }" @click="selectView(vi)">
-          <span class="rwb-rail-thumb">
+          <span class="rwb-thumb">
             <img v-if="thumbOf(v)" :src="thumbOf(v)" alt="" loading="lazy" decoding="async" draggable="false">
             <i v-else class="fa-solid fa-image"></i>
           </span>
-          <span class="rwb-rail-meta">
-            <span class="rwb-rail-name">{{ v.name }}</span>
-            <span class="rwb-rail-sub">{{ v.en || '' }} · {{ framesOf(v.key) }} 帧</span>
+          <span class="rwb-meta">
+            <span class="rwb-name">{{ v.name }}</span>
+            <span class="rwb-sub">{{ v.en || '' }} · {{ framesOf(v.key) }} 帧</span>
           </span>
         </button>
       </aside>
 
-      <!-- ══ 右：影像区 ══ -->
+      <!-- ══ 中：影像区 ══ -->
       <div class="rwb-viewport">
-        <div v-if="activeView" class="rwb-canvas" :class="{ 'is-zoom': zooming, 'is-measure': measuring, 'is-window': windowing || !!windowDrag }"
+        <div v-if="activeView" class="rwb-canvas" :class="canvasClass"
              tabindex="0" :title="canvasTitle"
              @wheel.prevent="onCanvasWheel($event)"
              @keydown.up.prevent="step(activeIndex, -1)"
@@ -74,25 +69,86 @@
              @mousemove="onCanvasMove"
              @mouseup="onCanvasUp"
              @mouseleave="onCanvasUp"
+             @dblclick="onCanvasDblClick"
              @contextmenu.prevent
              @click="onCanvasClick(activeIndex, $event)">
           <!-- 缩放/平移只作用在这一层；四角信息与工具栏不跟着缩 -->
           <div v-if="hasRaw || currentImage" class="rwb-stage" :style="{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }">
-            <!-- 真实 DICOM 序列：16-bit 原始像素，窗宽窗位在 canvas 里实时算 -->
             <canvas v-if="hasRaw" ref="canvasEl" class="rwb-pixel"
                     :width="rawMeta.width" :height="rawMeta.height"></canvas>
-            <!-- JPEG 序列：没有像素间距也能量（按像素），所以这里拿自然尺寸做坐标换算。
-                 ⚠️ 必须禁用原生拖拽：<img> 上按住拖动会触发浏览器的"拖图片"，
-                 看着就像在平移影像，测量也因此起不来（canvas 无此问题） -->
             <img v-else ref="imgEl" class="rwb-pixel" :src="currentImage" :alt="activeView.name"
                  draggable="false" decoding="async" fetchpriority="high" @dragstart.prevent @load="onImgLoad">
 
-            <!-- 测量标注：有 PixelSpacing 出毫米，没有则出像素；随影像一起缩放 -->
-            <svg v-if="(hasRaw || currentImage) && measures.length" class="rwb-measure"
+            <!-- 测量 / 标注覆盖层（SVG，随影像一起缩放） -->
+            <svg v-if="(hasRaw || currentImage) && (annotations.length || draftAnn)" class="rwb-measure"
                  :viewBox="'0 0 ' + viewSize.width + ' ' + viewSize.height">
-              <g v-for="(m, i) in measures" :key="i">
-                <line :x1="m.x1" :y1="m.y1" :x2="m.x2" :y2="m.y2" />
-                <text :x="(m.x1 + m.x2) / 2 + 8" :y="(m.y1 + m.y2) / 2 - 8">{{ m.len }} {{ m.unit }}</text>
+              <!-- 正在绘制的临时图元（预览，半透明） -->
+              <g v-if="draftAnn" class="rwb-draft" :opacity="0.7">
+                <template v-if="draftAnn.type === 'length'">
+                  <line :x1="draftAnn.points[0].x" :y1="draftAnn.points[0].y" :x2="draftAnn.points[1].x" :y2="draftAnn.points[1].y" />
+                  <text :x="draftAnn.points[0].x + 8" :y="draftAnn.points[0].y - 8">{{ draftAnn.result && draftAnn.result.text }}</text>
+                </template>
+                <template v-else-if="draftAnn.type === 'rectRoi'">
+                  <rect :x="Math.min(draftAnn.points[0].x, draftAnn.points[1].x)" :y="Math.min(draftAnn.points[0].y, draftAnn.points[1].y)"
+                        :width="Math.abs(draftAnn.points[1].x - draftAnn.points[0].x)" :height="Math.abs(draftAnn.points[1].y - draftAnn.points[0].y)" />
+                </template>
+                <template v-else-if="draftAnn.type === 'ellipseRoi'">
+                  <ellipse :cx="(draftAnn.points[0].x + draftAnn.points[1].x) / 2" :cy="(draftAnn.points[0].y + draftAnn.points[1].y) / 2"
+                           :rx="Math.abs(draftAnn.points[1].x - draftAnn.points[0].x) / 2" :ry="Math.abs(draftAnn.points[1].y - draftAnn.points[0].y) / 2" />
+                </template>
+                <template v-else-if="draftAnn.type === 'arrow'">
+                  <line :x1="draftAnn.points[0].x" :y1="draftAnn.points[0].y" :x2="draftAnn.points[1].x" :y2="draftAnn.points[1].y" />
+                  <polygon :points="arrowHead(draftAnn.points[0], draftAnn.points[1])" />
+                </template>
+                <template v-else-if="draftAnn.type === 'polyline'">
+                  <polyline :points="polylinePts(draftAnn)" />
+                </template>
+                <template v-else-if="draftAnn.type === 'angle'">
+                  <line v-if="draftAnn.points.length >= 2" :x1="draftAnn.points[0].x" :y1="draftAnn.points[0].y" :x2="draftAnn.points[1].x" :y2="draftAnn.points[1].y" />
+                  <line v-if="draftAnn.points.length >= 2" :x1="draftAnn.points[0].x" :y1="draftAnn.points[0].y" :x2="draftAnn.points[draftAnn.points.length - 1].x" :y2="draftAnn.points[draftAnn.points.length - 1].y" />
+                </template>
+              </g>
+              <g v-for="(a, i) in annotations" :key="i">
+                <!-- 长度 -->
+                <template v-if="a.type === 'length'">
+                  <line :x1="a.points[0].x" :y1="a.points[0].y" :x2="a.points[1].x" :y2="a.points[1].y" />
+                  <text :x="(a.points[0].x + a.points[1].x) / 2 + 8" :y="(a.points[0].y + a.points[1].y) / 2 - 8">{{ a.result.text }}</text>
+                </template>
+                <!-- 折线 -->
+                <template v-else-if="a.type === 'polyline'">
+                  <polyline :points="polylinePts(a)" />
+                  <text :x="a.points[a.points.length - 1].x + 8" :y="a.points[a.points.length - 1].y - 8">{{ a.result.text }}</text>
+                </template>
+                <!-- 角度 -->
+                <template v-else-if="a.type === 'angle'">
+                  <line :x1="a.points[0].x" :y1="a.points[0].y" :x2="a.points[1].x" :y2="a.points[1].y" />
+                  <line :x1="a.points[0].x" :y1="a.points[0].y" :x2="a.points[2].x" :y2="a.points[2].y" />
+                  <text :x="a.points[0].x + 10" :y="a.points[0].y - 10">{{ a.result.text }}</text>
+                </template>
+                <!-- 矩形 ROI -->
+                <template v-else-if="a.type === 'rectRoi'">
+                  <rect :x="a.rect.x" :y="a.rect.y" :width="a.rect.w" :height="a.rect.h" />
+                  <text :x="a.rect.x" :y="a.rect.y - 8">{{ a.result.text }}</text>
+                </template>
+                <!-- 椭圆 ROI -->
+                <template v-else-if="a.type === 'ellipseRoi'">
+                  <ellipse :cx="a.ellipse.cx" :cy="a.ellipse.cy" :rx="a.ellipse.rx" :ry="a.ellipse.ry" />
+                  <text :x="a.ellipse.cx - a.ellipse.rx" :y="a.ellipse.cy - a.ellipse.ry - 8">{{ a.result.text }}</text>
+                </template>
+                <!-- 探针（CT 值） -->
+                <template v-else-if="a.type === 'probe'">
+                  <circle :cx="a.points[0].x" :cy="a.points[0].y" r="4" class="rwb-probe-dot" />
+                  <text :x="a.points[0].x + 8" :y="a.points[0].y - 6">{{ a.result.text }}</text>
+                </template>
+                <!-- 箭头标注（末端三角箭头） -->
+                <template v-else-if="a.type === 'arrow'">
+                  <line :x1="a.points[0].x" :y1="a.points[0].y" :x2="a.points[1].x" :y2="a.points[1].y" />
+                  <polygon :points="arrowHead(a.points[0], a.points[1])" />
+                </template>
+                <!-- 文字标注 -->
+                <template v-else-if="a.type === 'text'">
+                  <text :x="a.points[0].x" :y="a.points[0].y">{{ a.result.text }}</text>
+                </template>
               </g>
             </svg>
           </div>
@@ -103,10 +159,15 @@
             </div>
           </template>
 
-          <!-- O5 降级：不能解码 16-bit 时明确告知，而不是把压缩字节当像素画成噪点 -->
           <div v-if="rawUnsupported" class="rwb-rawfallback">
             <i class="fa-solid fa-triangle-exclamation"></i>
             <span>当前浏览器不支持 16 位影像解码，本序列仅可浏览；窗宽窗位与测量不可用</span>
+          </div>
+
+          <!-- 放大镜：跟随光标局部放大（仅放大镜工具激活时显示） -->
+          <div v-if="activeTool === 'magnify' && magnify.visible" class="rwb-magnify"
+               :style="{ left: magnify.x + 'px', top: magnify.y + 'px' }">
+            <canvas ref="magnifyEl" width="180" height="180"></canvas>
           </div>
 
           <!-- 四角叠加：真实阅片的信息布局 -->
@@ -131,15 +192,16 @@
           <span v-if="!currentImage && !hasRaw" class="rwb-demo-tag">演示占位</span>
         </div>
 
-        <!-- ══ 底部：层面滑动条 ══ -->
+        <!-- 底部：测量结果条 + 层面滑动条 -->
         <div class="rwb-slice">
-          <span v-if="measures.length" class="rwb-mres">
-            <i class="fa-solid fa-ruler"></i> <b>{{ measures[0].len }}</b> {{ measures[0].unit }}
-            <button class="rwb-mres-x" title="清除测量" @click="measures = []">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </span>
-          <span v-else-if="measuring" class="rwb-mres-mute">按住拖动即可量长度</span>
+          <div class="rwb-mres-list" v-if="annotations.length">
+            <span v-for="(a, i) in annotations" :key="i" class="rwb-mres" :class="{ active: i === selectedAnn }">
+              <i :class="annIcon(a.type)"></i> {{ a.result.text }}
+              <button class="rwb-mres-x" title="删除该条" @click="removeAnnotation(i)"><i class="fa-solid fa-xmark"></i></button>
+            </span>
+            <button class="rwb-mres-clear" title="清除全部标注" @click="clearAnnotations"><i class="fa-solid fa-eraser"></i> 清空</button>
+          </div>
+          <span v-else-if="activeTool && toolDefs[activeTool].hint" class="rwb-mres-mute">{{ toolDefs[activeTool].hint }}</span>
           <span class="rwb-slice-no">{{ layerOf(activeIndex) }}</span>
           <input class="rwb-slice-range" type="range" min="1" :max="Math.max(1, frameCount)"
                  :value="layerOf(activeIndex)" :disabled="frameCount <= 1"
@@ -147,6 +209,18 @@
           <span class="rwb-slice-no">{{ frameCount }}</span>
         </div>
       </div>
+
+      <!-- ══ 右：竖排工具盒（ToolBox，贴近真实桌面 PACS）══ -->
+      <aside class="rwb-toolbox">
+        <template v-for="(g, gi) in toolGroups" :key="gi">
+          <button v-for="t in g.tools" :key="t.key" class="rwb-tb"
+                  :class="{ active: activeTool === t.key, disabled: !toolEnabled(t.key) }"
+                  :disabled="!toolEnabled(t.key)" :title="toolTip(t)" @click="selectTool(t.key)">
+            <i :class="t.icon"></i><span class="rwb-tb-label">{{ t.label }}</span>
+          </button>
+          <div v-if="gi < toolGroups.length - 1" class="rwb-tb-sep"></div>
+        </template>
+      </aside>
     </div>
 
     <div v-if="!hasRealImage" class="rwb-note">影像待接入</div>
@@ -163,6 +237,39 @@ const props = defineProps({
   sample: { type: Object, required: true }
 })
 
+/* ── 工具定义：导航 / 测量 / 标注 ── */
+const toolDefs = {
+  window:  { label: '调窗',   icon: 'fa-solid fa-sliders',     group: 'nav',  hint: '按住左键拖动调窗宽窗位' },
+  zoom:    { label: '缩放',   icon: 'fa-solid fa-magnifying-glass-plus', group: 'nav', hint: '滚轮缩放，按住拖动平移' },
+  magnify: { label: '放大镜', icon: 'fa-solid fa-magnifying-glass', group: 'nav', hint: '跟随光标的局部放大窗' },
+  length:  { label: '长度',   icon: 'fa-solid fa-ruler',       group: 'measure', hint: '按住拖动量长度' },
+  angle:   { label: '角度',   icon: 'fa-solid fa-angle-right', group: 'measure', hint: '先点顶点，再点两边端点' },
+  probe:   { label: '探针',   icon: 'fa-solid fa-crosshairs',  group: 'measure', hint: '点击点位读取 CT 值(HU)' },
+  rectRoi: { label: '矩ROI',  icon: 'fa-solid fa-vector-square', group: 'measure', hint: '框选矩形区域，显示面积与平均 HU' },
+  ellipseRoi: { label: '椭ROI', icon: 'fa-solid fa-circle',     group: 'measure', hint: '框选椭圆区域，显示面积与平均 HU' },
+  polyline:{ label: '折线',   icon: 'fa-solid fa-draw-polygon', group: 'measure', hint: '依次点击拐点，双击结束' },
+  arrow:   { label: '箭头',   icon: 'fa-solid fa-location-arrow', group: 'annotate', hint: '点击两点画箭头' },
+  text:    { label: '文字',   icon: 'fa-solid fa-pen',         group: 'annotate', hint: '点击位置写入标注文字' }
+}
+const toolGroups = [
+  { tools: [
+    { key: 'zoom', label: '缩放', icon: 'fa-solid fa-magnifying-glass-plus' },
+    { key: 'magnify', label: '放大镜', icon: 'fa-solid fa-magnifying-glass' }
+  ]},
+  { tools: [
+    { key: 'length', label: '长度', icon: 'fa-solid fa-ruler' },
+    { key: 'angle', label: '角度', icon: 'fa-solid fa-angle-right' },
+    { key: 'probe', label: '探针', icon: 'fa-solid fa-crosshairs' },
+    { key: 'rectRoi', label: '矩ROI', icon: 'fa-solid fa-vector-square' },
+    { key: 'ellipseRoi', label: '椭ROI', icon: 'fa-solid fa-circle' },
+    { key: 'polyline', label: '折线', icon: 'fa-solid fa-draw-polygon' }
+  ]},
+  { tools: [
+    { key: 'arrow', label: '箭头', icon: 'fa-solid fa-location-arrow' },
+    { key: 'text', label: '文字', icon: 'fa-solid fa-pen' }
+  ]}
+]
+
 /** 当前激活序列 */
 const activeView = computed(() => views.value[activeIndex.value] || null)
 /** 当前序列的帧数（滑动条与右下角层号用） */
@@ -172,7 +279,7 @@ const currentImage = computed(() => {
   const raw = activeView.value ? imgOf(activeView.value.key, activeIndex.value) : ''
   return cachedImageUrlOf(raw) || raw
 })
-/** 序列栏缩略图：优先用小尺寸缩略图（CCTA 已预生成），没有时退回首帧原图。 */
+/** 序列栏缩略图：优先用小尺寸缩略图，没有时退回首帧原图。 */
 function thumbOf(v) {
   if (v.thumbnail) return v.thumbnail
   return (v.images || [])[0] || ''
@@ -186,7 +293,7 @@ const sexAge = computed(() => {
   return [d.sex, d.ageRange].filter(Boolean).join(' · ') || '—'
 })
 
-/** 窗宽窗位预设：优先用序列自带的窗，再补常用解剖窗（真实 PACS 的窗口预设） */
+/* ── 窗宽窗位预设 ── */
 const windowOverride = reactive({})
 const BUILTIN_WINDOWS = [
   { name: '肺窗', WW: 1500, WL: -600 },
@@ -198,11 +305,9 @@ const windowPresets = computed(() => {
   const own = (activeView.value && activeView.value.window) || null
   if (own) {
     const extra = props.sample.modality === 'MR'
-      // MR 没有"骨窗/肺窗"这套解剖窗，给窄窗/宽窗两个对比档
       ? [{ name: '窄窗（高对比）', WW: Math.round(own.WW * 0.55), WL: own.WL },
          { name: '宽窗（低对比）', WW: Math.round(own.WW * 1.8), WL: own.WL }]
       : BUILTIN_WINDOWS.filter(w => w.WW !== own.WW || w.WL !== own.WL)
-    // CT 原始像素序列另给一档更窄（高对比）/更宽（低对比），方便快速对比。
     const contrast = props.sample.modality === 'MR' ? [] : [
       { name: '窄窗（高对比）', WW: Math.round(own.WW * 0.65), WL: own.WL },
       { name: '宽窗（低对比）', WW: Math.round(own.WW * 1.5), WL: own.WL }
@@ -219,20 +324,20 @@ const isActiveWindow = w => currentWindow.value.WW === w.WW && currentWindow.val
 function applyWindow(w) {
   if (activeView.value) windowOverride[activeView.value.key] = { WW: w.WW, WL: w.WL }
 }
-/** 该序列是否带原始 16-bit 像素（带则走 canvas 真窗宽窗位） */
-/** 浏览器不支持 16-bit 解码时的降级标记（O5：在线考试无法约束浏览器） */
+
+/** 浏览器不支持 16-bit 解码时的降级标记 */
 const rawUnsupported = ref(false)
 const hasRaw = computed(() => !!(activeView.value && activeView.value.raw))
 const canWindow = computed(() => hasRaw.value && !rawUnsupported.value)
 const windowUnavailableTitle = computed(() => rawUnsupported.value
   ? '当前浏览器不支持 16 位影像解码，无法真实调窗'
-  : '该序列是已渲染的 8-bit 图像，没有原始灰度值，不能真实调窗；请切到钙化积分平扫或冠脉CTA 0.6 mm 轴位')
+  : '该序列是已渲染的 8-bit 图像，没有原始灰度值，不能真实调窗')
 /** canvas 尺寸用当前序列的原始像素尺寸 */
 const rawMeta = computed(() => {
   const r = (activeView.value && activeView.value.raw) || {}
   return { width: r.width || 512, height: r.height || 512 }
 })
-/** JPEG 序列（无 raw）的原始尺寸：测量坐标换算要用它，不能拿 rawMeta 顶 */
+/** JPEG 序列（无 raw）的原始尺寸：测量坐标换算要用它 */
 const imgEl = ref(null)
 const imgNatural = ref({ width: 0, height: 0 })
 function onImgLoad(e) {
@@ -241,27 +346,22 @@ function onImgLoad(e) {
 }
 /** 当前显示画面的原始尺寸（坐标换算与 SVG viewBox 共用） */
 const viewSize = computed(() => (hasRaw.value ? rawMeta.value : (imgNatural.value.width ? imgNatural.value : rawMeta.value)))
-/** 有像素间距 → 毫米；没有 → 像素（**不再禁用测量**，只是单位不同） */
+/** 序列是否为 CT（HU 标注）；MR 等序列探针/ROI 只标灰度值，不挂 HU 单位 */
+const isCt = computed(() => String((activeView.value && activeView.value.modality) || props.sample.modality || '').toUpperCase() === 'CT')
+/** 有像素间距 → 毫米；没有 → 像素 */
 const measureUnit = computed(() => ((hasRaw.value && activeView.value && activeView.value.raw && activeView.value.raw.pixelSpacing && activeView.value.raw.pixelSpacing[0]) ? 'mm' : 'px'))
-const measureTitle = computed(() => {
-  if (rawUnsupported.value) return '当前浏览器不支持 16 位影像解码，无法测量'
-  if (measureUnit.value === 'mm') return '在图上按住拖动即可量长度（按层内像素间距换算毫米）'
-  return '在图上按住拖动即可量长度（本序列无像素间距，按像素计）'
-})
-/** 有像素间距才能把像素长度换算成毫米 */
+/** 探针/ROI 数值单位：CT 用 HU，其余用原始值 */
+function valueUnit() { return isCt.value ? 'HU' : '' }
 const canMeasure = computed(() => {
   if (rawUnsupported.value) return false
   return !!(hasRaw.value || currentImage.value)
 })
 
 const canvasEl = ref(null)
-const measuring = ref(false)
-const measures = ref([])
-const dragFrom = ref(null)
 /** 原始像素缓存：`key:slice` → Int16Array */
 const rawCache = new Map()
 const rawPending = new Map()
-/** 已解出来的当前帧像素（供测量换算用，避免重复拉） */
+/** 已解出来的当前帧像素（供探针/ROI 统计用） */
 let currentPixels = null
 
 function rawUrlOf(vi) {
@@ -271,12 +371,7 @@ function rawUrlOf(vi) {
   return r.pattern.replace('%03d', String(layerOf(vi)).padStart(3, '0'))
 }
 
-/**
- * gzip 解压三级降级（O5）：
- *   ① 浏览器原生 `DecompressionStream`（Chrome 80+ / Safari 16.4+ / Firefox 113+）
- *   ② 原生不可用时按需加载 `pako`（不进主包，只在这类浏览器上多下一次请求）
- *   ③ 都不可用返回 null —— 调用方转成"仅可浏览"的只读降级，**绝不把压缩字节当像素画**
- */
+/** gzip 解压三级降级（O5） */
 let pakoMod = null
 async function inflateGzip(u8) {
   if (typeof DecompressionStream === 'function') {
@@ -298,7 +393,7 @@ async function inflateGzip(u8) {
 async function decodeRaw(buf, rawCfg = null) {
   const u8 = new Uint8Array(buf)
   const isGzip = u8.length > 2 && u8[0] === 0x1f && u8[1] === 0x8b
-  const out = isGzip ? await inflateGzip(u8) : u8   // 服务端若已解压则直接按像素读
+  const out = isGzip ? await inflateGzip(u8) : u8
   if (!out) return null
   const px = new Int16Array(out.buffer, out.byteOffset, Math.floor(out.byteLength / 2))
   const r = rawCfg || {}
@@ -329,6 +424,7 @@ async function fetchPixels(vi) {
     const px = await decodeRaw(await resp.arrayBuffer(), v.raw)
     if (!px) { rawUnsupported.value = true; return null }
     rawCache.set(ck, px)
+    rawPending.delete(ck)
     return px
   })()
   rawPending.set(ck, task)
@@ -369,74 +465,17 @@ async function refreshRaw() {
   const key = activeView.value.key
   const atLayer = layerOf(vi)
   const px = await fetchPixels(vi)
-  // 连续翻层 / 调窗时可能同时有多帧在途：只允许最新章节落到 canvas。
   if (seq !== rawDrawSeq || !hasRaw.value || !activeView.value || activeView.value.key !== key || layerOf(activeIndex.value) !== atLayer) return
   if (px) drawCanvas(px)
 }
 
-/** 测量：按住拖动 → 记录起止点与长度（有像素间距算毫米，没有算像素） */
-function canvasPoint(e) {
-  // canvas（16-bit 原始像素）与 img（JPEG 序列）都要支持；两者都按"渲染尺寸 → 原始尺寸"换算
-  const el = hasRaw.value ? canvasEl.value : imgEl.value
-  if (!el) return null
-  const r = el.getBoundingClientRect()
-  const vs = viewSize.value
-  if (!r.width || !r.height || !vs.width || !vs.height) return null
-  return {
-    x: (e.clientX - r.left) / r.width * vs.width,
-    y: (e.clientY - r.top) / r.height * vs.height
-  }
-}
-function mmOf(a, b) {
-  const raw = hasRaw.value ? activeView.value.raw : null
-  const ps = (raw && raw.pixelSpacing) || [1, 1]   // 无间距时按 1 px 计
-  const dx = (b.x - a.x) * ps[1]
-  const dy = (b.y - a.y) * ps[0]
-  return Math.round(Math.sqrt(dx * dx + dy * dy) * 10) / 10
-}
-function measureStart(e) {
-  if (!measuring.value || !canMeasure.value) return
-  const p = canvasPoint(e)
-  if (p) dragFrom.value = p
-}
-function measureMove(e) {
-  if (!measuring.value || !dragFrom.value) return
-  const p = canvasPoint(e)
-  if (!p) return
-  // ⚠️ dragFrom 里存的是 {x, y}，SVG 要 x1/y1 —— 直接展开会让 x1/y1 变 undefined，
-  // 线永远从左上角(0,0)起，看着就是「起点位置不对」
-  measures.value = [{
-    x1: dragFrom.value.x, y1: dragFrom.value.y,
-    x2: p.x, y2: p.y,
-    len: mmOf(dragFrom.value, p),
-    unit: measureUnit.value
-  }]
-}
-function measureEnd() {
-  if (dragFrom.value && measures.value.length) {
-    // 保留最后一条测量结果，但清掉拖动中的临时态
-    const last = measures.value[measures.value.length - 1]
-    if (last.len > 0.1) measures.value = [last]
-  }
-  dragFrom.value = null
-}
-
-function resetView() {
-  Object.keys(windowOverride).forEach(k => delete windowOverride[k])
-  rawUnsupported.value = false
-  layer[activeView.value && activeView.value.key] = 1
-  measures.value = []
-  resetZoom()
-}
-/** 视图列表——**不假设三视图**，按样本声明的序列渲染 */
+/* ══ 视图列表 / 层面 ══ */
 const views = computed(() => seriesListOf(props.sample))
-const totalFrames = computed(() => views.value.reduce((a, v) => a + (v.frames || 0), 0))
-/** 本病例是否已接真实影像（没接才显示"影像待接入"） */
+/** 本病例是否已接真实影像 */
 const hasRealImage = computed(() => views.value.some(v => (v.images || []).length > 0))
 
 const activeIndex = ref(0)
-
-/** 每视图的当前层面（1 起）；轴位/冠状位/矢状位等并列展示时各自独立翻页 */
+/** 每视图的当前层面（1 起） */
 const layer = reactive({})
 
 function framesOf(key) {
@@ -444,7 +483,6 @@ function framesOf(key) {
   return (v && v.frames) || 0
 }
 
-/** 该视图当前层面的真实图片地址（无真实图返回空，回退演示占位） */
 function imgOf(key, vi) {
   const v = views.value.find(x => x.key === key)
   const imgs = (v && v.images) || []
@@ -456,14 +494,8 @@ function imgOf(key, vi) {
 function ensureLayers() {
   views.value.forEach(v => { if (layer[v.key] == null) layer[v.key] = 1 })
 }
-
 ensureLayers()
 
-/**
- * 当前界面一次只显示激活序列；层面函数传入的是 views 的下标（activeIndex），
- * 所以这里必须始终保留完整序列列表，不能用“仅激活序列”的临时数组——
- * 否则超过 3 个序列时，第 2 个起 activeIndex 在可见列表中越界，切过去只显示第 1 层且无法翻层。
- */
 const visibleViews = computed(() => views.value)
 
 function selectView(vi) {
@@ -471,22 +503,15 @@ function selectView(vi) {
     resetZoom()
     zooming.value = false
     windowDrag.value = null
+    magnify.visible = false
     if (!views.value[vi] || !views.value[vi].raw) windowing.value = false
   }
   activeIndex.value = vi
 }
 
-/** 层号取值（visibleViews 的下标 ≠ views 的下标，用 key 取） */
 function layerOf(vi) {
   const v = visibleViews.value[vi]
   return v ? (layer[v.key] || 1) : 1
-}
-
-function progressOf(vi) {
-  const v = visibleViews.value[vi]
-  if (!v) return '0%'
-  const max = Math.max(1, framesOf(v.key))
-  return `${(layerOf(vi) / max) * 100}%`
 }
 
 function step(vi, delta) {
@@ -509,10 +534,10 @@ function onWheel(vi, e) {
   step(vi, e.deltaY > 0 ? 1 : -1)
 }
 
-/** 点画布左半 = 上一张、右半 = 下一张（没有滚轮时的等价操作）；
- *  缩放/测量模式下不翻层，拖动过也不算点击 */
+/** 点画布左半 = 上一张、右半 = 下一张；工具激活时不翻层 */
 function onCanvasClick(vi, e) {
-  if (zooming.value || measuring.value || windowing.value || windowDrag.value || dragMoved.value) { dragMoved.value = false; return }
+  if (activeTool.value !== 'zoom' || dragMoved.value) { dragMoved.value = false; return }
+  if (zooming.value || windowing.value || windowDrag.value) return
   const rect = e.currentTarget.getBoundingClientRect()
   step(vi, e.clientX - rect.left < rect.width / 2 ? -1 : 1)
 }
@@ -525,14 +550,62 @@ const zooming = ref(false)
 const windowing = ref(false)
 const windowDrag = ref(null)
 const panFrom = ref(null)
-/** 拖动过就不算"点击"，避免平移完顺手翻了一层 */
+/** 拖动过就不算"点击" */
 const dragMoved = ref(false)
 const canZoom = computed(() => !!(hasRaw.value || currentImage.value))
 
+/** 画布鼠标指针样式 */
+const canvasClass = computed(() => ({
+  'is-zoom': activeTool.value === 'zoom',
+  'is-window': activeTool.value === 'window',
+  'is-magnify': activeTool.value === 'magnify'
+}))
+
+/** 放大镜状态：跟随光标位置与放大窗 */
+const magnify = reactive({ visible: false, x: 0, y: 0 })
+const magnifyEl = ref(null)
+const MAGNIFY_SIZE = 180
+const MAGNIFY_SCALE = 3
+
+/** 放大镜内容：把当前影像以 3 倍重绘到小窗 */
+function drawMagnifier(px, el) {
+  if (!el) return
+  const ctx = el.getContext('2d')
+  ctx.clearRect(0, 0, MAGNIFY_SIZE, MAGNIFY_SIZE)
+  const vs = viewSize.value
+  if (!vs.width) return
+  const half = MAGNIFY_SIZE / MAGNIFY_SCALE / 2
+  const sx = Math.max(0, Math.min(vs.width - 1, px.x - half))
+  const sy = Math.max(0, Math.min(vs.height - 1, px.y - half))
+  if (hasRaw.value) {
+    const src = canvasEl.value
+    if (src) {
+      ctx.imageSmoothingEnabled = false
+      ctx.drawImage(src, sx, sy, half * 2, half * 2, 0, 0, MAGNIFY_SIZE, MAGNIFY_SIZE)
+    }
+  } else {
+    const src = imgEl.value
+    if (src) {
+      ctx.imageSmoothingEnabled = false
+      ctx.drawImage(src, sx, sy, half * 2, half * 2, 0, 0, MAGNIFY_SIZE, MAGNIFY_SIZE)
+    }
+  }
+}
+
+function moveMagnifier(e) {
+  if (activeTool.value !== 'magnify') return
+  const p = canvasPoint(e)
+  if (!p) { magnify.visible = false; return }
+  const rect = e.currentTarget.getBoundingClientRect()
+  magnify.x = Math.min(rect.width - MAGNIFY_SIZE - 8, Math.max(8, e.clientX - rect.left - MAGNIFY_SIZE / 2))
+  magnify.y = Math.min(rect.height - MAGNIFY_SIZE - 8, Math.max(8, e.clientY - rect.top - MAGNIFY_SIZE / 2))
+  magnify.visible = true
+  drawMagnifier(p, magnifyEl.value)
+}
+
 const canvasTitle = computed(() => {
   if (zooming.value) return '滚轮缩放（以画面中心为锚点）· 按住拖动平移'
-  if (measuring.value) return '按住拖动即可量长度'
-  if (windowing.value) return '按住左键拖动调窗宽窗位（水平=窗宽，垂直=窗位；按住 Shift 微调）'
+  if (activeTool && toolDefs[activeTool]) return toolDefs[activeTool].hint
   const base = frameCount.value > 1 ? '滚轮翻层面 / ↑↓ 键；点左半屏上一张、右半屏下一张' : '单帧图像'
   return canWindow.value ? `右键拖动调窗宽窗位 · ${base}` : base
 })
@@ -540,26 +613,303 @@ const canvasTitle = computed(() => {
 const clampZoom = z => Math.min(8, Math.max(0.25, Math.round(z * 100) / 100))
 function resetZoom() { zoom.value = 1; pan.x = 0; pan.y = 0 }
 
-/** 测量、缩放、调窗是互斥工具（一次只用一种鼠标行为） */
-function toggleZoom() {
-  zooming.value = !zooming.value
-  resetZoom()
-  windowDrag.value = null
-  if (zooming.value) { measuring.value = false; windowing.value = false; measures.value = [] }
+/* ══ 工具选择（互斥） ══ */
+const activeTool = ref('zoom')
+/** 各工具是否可用：探针 / ROI 统计需原始像素；其余测量标注在有图即可用 */
+function toolEnabled(key) {
+  if (rawUnsupported.value) return false
+  if (key === 'probe' || key === 'rectRoi' || key === 'ellipseRoi') return hasRaw.value
+  if (key === 'zoom' || key === 'magnify') return canZoom.value
+  return canMeasure.value
 }
-function toggleMeasure() {
-  measuring.value = !measuring.value
-  windowDrag.value = null
-  if (measuring.value) { zooming.value = false; windowing.value = false; resetZoom() }
+function toolTip(t) {
+  if (!toolEnabled(t.key)) {
+    if (t.key === 'probe' || t.key === 'rectRoi' || t.key === 'ellipseRoi') return '该序列无原始像素，不能读取 CT 值 / ROI 统计'
+    return '本序列暂不可用'
+  }
+  return t.hint
 }
-function toggleWindowing() {
-  if (!canWindow.value) { windowing.value = false; return }
-  windowing.value = !windowing.value
+function selectTool(key) {
+  if (!toolEnabled(key)) return
+  // 再次点击当前导航工具 → 取消激活回到浏览
+  if (activeTool.value === key) {
+    if (toolDefs[key].group === 'nav') { activeTool.value = 'zoom'; zooming.value = false }
+    return
+  }
+  activeTool.value = key
   windowDrag.value = null
-  if (windowing.value) { measuring.value = false; zooming.value = false; resetZoom() }
+  panFrom.value = null
+  magnify.visible = false
+  draft = null
+  syncDraft()
+  // 导航工具状态同步
+  zooming.value = key === 'zoom'
+  windowing.value = key === 'window'
+  if (toolDefs[key].group !== 'nav') resetZoom()
 }
 
-/** 标准 PACS 调窗：水平拖 = 调窗宽（越宽对比越低），垂直拖 = 调窗位（越上越亮）。 */
+/* ══ 标注 / 测量数据模型 ══ */
+/** annotations: [{ type, points:[{x,y}], rect/ellipse, result:{text, value, unit}, seriesKey }] */
+const annotations = ref([])
+const selectedAnn = ref(-1)
+/** 正在绘制的临时图元（draft 用普通变量，绘图时同步到 draftAnn 供模板预览） */
+let draft = null
+const draftAnn = ref(null)
+
+function annIcon(type) {
+  return (toolDefs[type] && toolDefs[type].icon) || 'fa-solid fa-ruler'
+}
+function polylinePts(a) {
+  return a.points.map(p => `${p.x},${p.y}`).join(' ')
+}
+
+/** 坐标换算：渲染尺寸 → 原始像素尺寸 */
+function canvasPoint(e) {
+  const el = hasRaw.value ? canvasEl.value : imgEl.value
+  if (!el) return null
+  const r = el.getBoundingClientRect()
+  const vs = viewSize.value
+  if (!r.width || !r.height || !vs.width || !vs.height) return null
+  return {
+    x: (e.clientX - r.left) / r.width * vs.width,
+    y: (e.clientY - r.top) / r.height * vs.height
+  }
+}
+function spacing() {
+  const raw = hasRaw.value ? activeView.value.raw : null
+  return (raw && raw.pixelSpacing) || [1, 1]
+}
+function mmOf(a, b) {
+  const ps = spacing()
+  const dx = (b.x - a.x) * ps[1]
+  const dy = (b.y - a.y) * ps[0]
+  return Math.round(Math.sqrt(dx * dx + dy * dy) * 10) / 10
+}
+function lengthText(a, b) {
+  const mm = mmOf(a, b)
+  return measureUnit.value === 'mm' ? `${mm} mm` : `${Math.round(Math.hypot(b.x - a.x, b.y - a.y))} px`
+}
+
+/** 取当前帧某点 HU（探针） */
+function huAt(p) {
+  if (!currentPixels) return null
+  const { width: w } = rawMeta.value
+  const x = Math.max(0, Math.min(w - 1, Math.round(p.x)))
+  const y = Math.max(0, Math.min(rawMeta.value.height - 1, Math.round(p.y)))
+  const idx = y * w + x
+  return idx < currentPixels.length ? currentPixels[idx] : null
+}
+
+/** ROI 统计：遍历区域内像素，输出面积 / 均值 / 最值 / 标准差 */
+function roiStats(inside) {
+  if (!currentPixels) return null
+  const { width: w, height: h } = rawMeta.value
+  const ps = spacing()
+  let sum = 0, sumSq = 0, n = 0, min = Infinity, max = -Infinity
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!inside(x, y)) continue
+      const v = currentPixels[y * w + x]
+      sum += v; sumSq += v * v; n++
+      if (v < min) min = v
+      if (v > max) max = v
+    }
+  }
+  if (!n) return null
+  const mean = Math.round(sum / n)
+  const variance = Math.max(0, sumSq / n - (mean * mean))
+  const sd = Math.round(Math.sqrt(variance))
+  const areaMm = Math.round(n * ps[0] * ps[1] * 10) / 10
+  return { area: areaMm, mean, min, max, sd, n, areaUnit: measureUnit.value === 'mm' ? 'mm²' : 'px²' }
+}
+
+function pushAnnotation(ann) {
+  ann.seriesKey = activeView.value.key
+  annotations.value.push(ann)
+  selectedAnn.value = annotations.value.length - 1
+}
+function syncDraft() { draftAnn.value = draft ? { ...draft, points: draft.points.map(p => ({ ...p })) } : null }
+/** 箭头末端三角：由起笔点到落笔点方向算翼尖坐标 */
+function arrowHead(from, to) {
+  const ang = Math.atan2(to.y - from.y, to.x - from.x)
+  const size = 10
+  const p1 = `${to.x},${to.y}`
+  const p2 = `${to.x - size * Math.cos(ang - 0.45)},${to.y - size * Math.sin(ang - 0.45)}`
+  const p3 = `${to.x - size * Math.cos(ang + 0.45)},${to.y - size * Math.sin(ang + 0.45)}`
+  return `${p1} ${p2} ${p3}`
+}
+function removeAnnotation(i) {
+  annotations.value.splice(i, 1)
+  selectedAnn.value = -1
+}
+function clearAnnotations() {
+  annotations.value = []
+  selectedAnn.value = -1
+  draft = null
+  syncDraft()
+}
+
+/** 角度：三点向量夹角（顶点在 points[0]） */
+function angleOf(a, b, c) {
+  const v1 = [b.x - a.x, b.y - a.y]
+  const v2 = [c.x - a.x, c.y - a.y]
+  const d1 = Math.hypot(v1[0], v1[1]), d2 = Math.hypot(v2[0], v2[1])
+  if (!d1 || !d2) return 0
+  const cos = Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / (d1 * d2)))
+  return Math.round(Math.acos(cos) * 180 / Math.PI)
+}
+
+/* ══ 鼠标交互：按当前工具分发 ══ */
+function onCanvasDown(e) {
+  dragMoved.value = false
+  if (e.button === 2) { startWindowDrag(e); return }
+  if (e.button !== 0) return
+
+  // 调窗（右键已在上面；左键选了调窗工具）
+  if (activeTool.value === 'window' && canWindow.value) { startWindowDrag(e); return }
+
+  const p = canvasPoint(e)
+  if (!p) return
+
+  switch (activeTool.value) {
+    case 'zoom':
+      panFrom.value = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }
+      break
+    case 'length':
+      draft = { type: 'length', points: [p, p] }
+      syncDraft()
+      break
+    case 'angle': {
+      // 三点：首次点顶点，第二次点边1端点，第三次点边2端点成图
+      if (!draft || draft.type !== 'angle') { draft = { type: 'angle', points: [p] } }
+      else if (draft.points.length === 1) { draft.points.push(p) }
+      else {
+        draft.points.push(p)
+        const deg = angleOf(draft.points[0], draft.points[1], draft.points[2])
+        draft.result = { text: `${deg}°` }
+        pushAnnotation(draft)
+        draft = null
+      }
+      syncDraft()
+      break
+    }
+    case 'probe': {
+      const hu = huAt(p)
+      const u = valueUnit()
+      pushAnnotation({ type: 'probe', points: [p], result: { text: hu == null ? '—' : (u ? `${hu} ${u}` : `${hu}`), value: hu } })
+      break
+    }
+    case 'rectRoi':
+      draft = { type: 'rectRoi', points: [p, p] }
+      syncDraft()
+      break
+    case 'ellipseRoi':
+      draft = { type: 'ellipseRoi', points: [p, p] }
+      syncDraft()
+      break
+    case 'polyline':
+      if (!draft || draft.type !== 'polyline') draft = { type: 'polyline', points: [p] }
+      draft.points.push(p)
+      syncDraft()
+      break
+    case 'arrow': {
+      // 点击两点：首点起笔，次点落笔成图
+      if (!draft || draft.type !== 'arrow') { draft = { type: 'arrow', points: [p, p] } }
+      else {
+        draft.points[1] = p
+        const seg = Math.hypot(draft.points[1].x - draft.points[0].x, draft.points[1].y - draft.points[0].y)
+        if (seg > 2) pushAnnotation(draft)
+        draft = null
+      }
+      syncDraft()
+      break
+    }
+    case 'text': {
+      const text = window.prompt('输入标注文字：', '') || '标注'
+      if (text) pushAnnotation({ type: 'text', points: [p], result: { text } })
+      break
+    }
+  }
+}
+
+function onCanvasMove(e) {
+  if (activeTool.value === 'magnify') { moveMagnifier(e); return }
+  if (windowDrag.value) { moveWindowDrag(e); return }
+  if (panFrom.value) {
+    const dx = e.clientX - panFrom.value.x
+    const dy = e.clientY - panFrom.value.y
+    if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved.value = true
+    pan.x = panFrom.value.px + dx
+    pan.y = panFrom.value.py + dy
+    return
+  }
+  if (!draft) return
+  const p = canvasPoint(e)
+  if (!p) return
+
+  if (draft.type === 'length') {
+    draft.points[1] = p
+    draft.result = { text: lengthText(draft.points[0], p) }
+  } else if (draft.type === 'rectRoi' || draft.type === 'ellipseRoi') {
+    draft.points[1] = p
+  } else if (draft.type === 'arrow') {
+    draft.points[1] = p
+  }
+  syncDraft()
+}
+
+function onCanvasUp() {
+  if (windowDrag.value) { windowDrag.value = null; return }
+  panFrom.value = null
+  if (!draft) return
+
+  const d = draft
+  if (d.type === 'length') {
+    if (mmOf(d.points[0], d.points[1]) > 0.1) pushAnnotation(d)
+    draft = null
+  } else if (d.type === 'rectRoi' || d.type === 'ellipseRoi') {
+    const a = d.points[0], b = d.points[1]
+    const x1 = Math.min(a.x, b.x), y1 = Math.min(a.y, b.y)
+    const x2 = Math.max(a.x, b.x), y2 = Math.max(a.y, b.y)
+    const inside = d.type === 'rectRoi'
+      ? (x, y) => x >= x1 && x <= x2 && y >= y1 && y <= y2
+      : (x, y) => {
+          const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, rx = (x2 - x1) / 2, ry = (y2 - y1) / 2
+          if (rx <= 0 || ry <= 0) return false
+          return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+        }
+    const stats = roiStats(inside)
+    const u = valueUnit()
+    if (d.type === 'rectRoi') {
+      d.rect = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 }
+    } else {
+      d.ellipse = { cx: (x1 + x2) / 2, cy: (y1 + y2) / 2, rx: (x2 - x1) / 2, ry: (y2 - y1) / 2 }
+    }
+    d.result = stats
+      ? { text: `${stats.area} ${stats.areaUnit} · 均值 ${stats.mean}${u ? ' ' + u : ''}`, stats }
+      : { text: 'ROI 无有效像素' }
+    pushAnnotation(d)
+    draft = null
+  }
+  // 角度、折线不进此分支，草稿保留到下一次点击 / 双击结束
+  syncDraft()
+}
+
+/** 双击结束折线 */
+function onCanvasDblClick() {
+  if (draft && draft.type === 'polyline' && draft.points.length > 1) {
+    const pts = draft.points
+    let total = 0
+    for (let i = 1; i < pts.length; i++) total += mmOf(pts[i - 1], pts[i])
+    const text = measureUnit.value === 'mm' ? `${Math.round(total * 10) / 10} mm` : `${Math.round(total)} px`
+    draft.result = { text }
+    pushAnnotation(draft)
+    draft = null
+  }
+  syncDraft()
+}
+
+/* ══ 调窗拖动 ══ */
 function startWindowDrag(e) {
   if (!canWindow.value || !activeView.value) return
   e.preventDefault()
@@ -588,54 +938,38 @@ function onCanvasWheel(e) {
   if (zooming.value) {
     const next = clampZoom(zoom.value * (e.deltaY < 0 ? 1.12 : 1 / 1.12))
     const k = next / zoom.value
-    pan.x *= k; pan.y *= k   // 以画面中心为锚点：中心不动
+    pan.x *= k; pan.y *= k
     zoom.value = next
     return
   }
   onWheel(activeIndex.value, e)
 }
 
-function onCanvasDown(e) {
-  dragMoved.value = false
-  if (e.button === 2) {
-    // 右键拖动不依赖工具开关，阅片时随时可用；同时阻止浏览器右键菜单。
-    startWindowDrag(e)
-    return
-  }
-  if (e.button !== 0) return
-  if (windowing.value && canWindow.value) {
-    startWindowDrag(e)
-    return
-  }
-  if (measuring.value) {
-    e.preventDefault()   // 阻止原生图片拖拽/选中，否则 JPEG 序列上会变成"拖图片"
-    measureStart(e)
-    return
-  }
-  if (zooming.value) panFrom.value = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }
-}
-function onCanvasMove(e) {
-  if (windowDrag.value) { moveWindowDrag(e); return }
-  if (panFrom.value) {
-    const dx = e.clientX - panFrom.value.x
-    const dy = e.clientY - panFrom.value.y
-    if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved.value = true
-    pan.x = panFrom.value.px + dx
-    pan.y = panFrom.value.py + dy
-    return
-  }
-  if (measuring.value) measureMove(e)
-}
-function onCanvasUp() {
-  if (windowDrag.value) { windowDrag.value = null; return }
-  panFrom.value = null
-  if (measuring.value) measureEnd()
+function resetView() {
+  Object.keys(windowOverride).forEach(k => delete windowOverride[k])
+  rawUnsupported.value = false
+  layer[activeView.value && activeView.value.key] = 1
+  clearAnnotations()
+  resetZoom()
 }
 
-/**
- * 演示占位图的视觉：随层面号变化——一条上下移动的扫描线 + 一个大小随层面收放的光斑。
- * 这样"翻页有没有生效"一眼可判；接真实序列后整块替换为图像。
- */
+/* ══ 全屏 ══ */
+const isFullscreen = ref(false)
+function toggleFullscreen() {
+  isFullscreen.value = !isFullscreen.value
+  magnify.visible = false
+}
+function toggleWindowing() {
+  if (!canWindow.value) return
+  windowing.value = !windowing.value
+  if (windowing.value) { activeTool.value = 'window'; zooming.value = false }
+  else { activeTool.value = 'zoom'; zooming.value = true }
+}
+function onKeydownEsc(e) {
+  if (e.key === 'Escape' && isFullscreen.value) isFullscreen.value = false
+}
+
+/** 演示占位图视觉 */
 function demoStyle(key, vi) {
   const v = visibleViews.value[vi]
   if (!v) return {}
@@ -650,26 +984,22 @@ function demoStyle(key, vi) {
 }
 
 /** 换病例时层面归位 */
-watch(() => props.sample.id, () => {
+watch(() => props.sample && props.sample.id, () => {
   Object.keys(layer).forEach(k => delete layer[k])
   activeIndex.value = 0
   rawCache.clear()
-  measures.value = []
+  clearAnnotations()
   resetZoom()
   zooming.value = false
   windowing.value = false
   windowDrag.value = null
+  magnify.visible = false
+  activeTool.value = 'zoom'
   ensureLayers()
   startBackgroundPreload()
 })
 
-/**
- * 换序列 / 换层 / 改窗 → 用新窗重画原始像素。
- * ⚠️ 必须放在**所有 ref/reactive 声明之后**：watch 的源数组在 setup 阶段就会求值，
- * 放到前面会踩 `const activeIndex` 的暂时性死区（TDZ），整条序列直接白屏。
- */
 let preloadRunToken = 0
-/** 主窗口逐帧切换用：提前缓存前后相邻帧，避免每次翻层/滚轮都等网络。 */
 function prefetchAdjacentFrames() {
   const v = activeView.value
   const urls = v ? seriesFrameUrls(v) : []
@@ -680,11 +1010,6 @@ function prefetchAdjacentFrames() {
     if (idx >= 0 && idx < urls.length) preloadFrameUrl(urls[idx])
   }
 }
-/**
- * 进入病例后按顺序在后台缓存整份影像：先当前序列的每一帧（1→N），再按序列栏顺序加载其余序列。
- * 缓存放在共享的 imagePreload.js（IndexedDB 持久化），所以站点入口预热与阅片器共用同一份。
- * 用户切换序列时立刻把新当前序列提到队首。
- */
 function startBackgroundPreload() {
   const token = ++preloadRunToken
   const active = activeView.value
@@ -700,22 +1025,31 @@ function startBackgroundPreload() {
     }
   })()
 }
+
 watch([activeIndex, () => layer[activeView.value && activeView.value.key], currentWindow], () => {
-  measures.value = []
+  clearAnnotations()
+  magnify.visible = false
   refreshRaw()
   prefetchAdjacentFrames()
 }, { immediate: true, flush: 'post' })
 watch(activeIndex, () => startBackgroundPreload())
-onMounted(() => startBackgroundPreload())
+
+onMounted(() => {
+  startBackgroundPreload()
+  window.addEventListener('keydown', onKeydownEsc)
+})
 onBeforeUnmount(() => {
   preloadRunToken++
+  window.removeEventListener('keydown', onKeydownEsc)
 })
 </script>
 
 <style scoped>
-/* ══ PACS 式阅片工具（2026-09-20 批注 3：「按 PACS 的要求做成真实的阅片工具结构」）══ */
+/* ══ PACS 式阅片工具 ══ */
 .rwb-pacs { display: flex; flex-direction: column; background: #0b0d10; }
-/* 工具条 */
+.rwb-pacs.is-fullscreen { position: fixed; inset: 0; z-index: 9999; background: #0b0d10; }
+
+/* 顶部工具条 */
 .rwb-tool {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   padding: 7px 12px; background: #14181d; border-bottom: 1px solid #232931;
@@ -733,7 +1067,7 @@ onBeforeUnmount(() => {
 .rwb-tool-btn:disabled { opacity: .40; cursor: not-allowed; }
 .rwb-tool-hint { margin-left: auto; font-size: 11px; color: #5b636e; }
 
-/* 主体：序列栏 + 影像区 */
+/* 主体：序列栏 | 影像区 | 工具盒 */
 .rwb-body { display: flex; min-height: 0; }
 
 .rwb-rail {
@@ -744,26 +1078,22 @@ onBeforeUnmount(() => {
   display: flex; align-items: center; gap: 6px; padding: 8px 10px;
   font-size: 11px; color: #6b7280; border-bottom: 1px solid #1c2229;
 }
-.rwb-rail-n {
-  font-size: 10px; color: #9ca3af; background: #1c2229; border-radius: 7px; padding: 1px 6px;
-}
+.rwb-rail-n { font-size: 10px; color: #9ca3af; background: #1c2229; border-radius: 7px; padding: 1px 6px; }
 .rwb-rail-item {
   display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; font-family: inherit;
-  padding: 8px 10px; background: none; border: none; border-left: 2px solid transparent;
-  cursor: pointer; transition: background .12s;
+  padding: 8px 10px; background: none; border: none; border-left: 2px solid transparent; cursor: pointer; transition: background .12s;
 }
 .rwb-rail-item:hover { background: #161c23; }
 .rwb-rail-item.active { background: #1b2530; border-left-color: var(--primary); }
-.rwb-rail-thumb {
+.rwb-thumb {
   flex-shrink: 0; width: 40px; height: 40px; border-radius: 4px; overflow: hidden;
   background: #05070a; display: flex; align-items: center; justify-content: center; color: #3a444f;
 }
-    /* 96px 缩略图保持原始长宽比并完整显示，不能 cover 裁掉两侧/上下边缘 */
-    .rwb-rail-thumb img { width: 100%; height: 100%; object-fit: contain; }
-.rwb-rail-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.rwb-rail-name { font-size: 12.5px; font-weight: 600; color: #e5e7eb; }
-.rwb-rail-item.active .rwb-rail-name { color: #fff; }
-.rwb-rail-sub { font-size: 10.5px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rwb-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.rwb-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rwb-name { font-size: 12.5px; font-weight: 600; color: #e5e7eb; }
+.rwb-rail-item.active .rwb-name { color: #fff; }
+.rwb-sub { font-size: 10.5px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .rwb-viewport { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
@@ -774,23 +1104,19 @@ onBeforeUnmount(() => {
 .rwb-canvas.is-zoom { cursor: grab; }
 .rwb-canvas.is-zoom:active { cursor: grabbing; }
 .rwb-canvas.is-window { cursor: crosshair; }
-/* O5：16-bit 解码不可用时的只读降级提示 */
+.rwb-canvas.is-magnify { cursor: none; }
 .rwb-rawfallback {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   z-index: 3; max-width: 300px; text-align: center;
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   padding: 14px 18px; border-radius: 8px;
-  background: rgba(15, 23, 42, 0.86); color: #fcd34d;
-  font-size: 12px; line-height: 1.6;
+  background: rgba(15, 23, 42, 0.86); color: #fcd34d; font-size: 12px; line-height: 1.6;
 }
 .rwb-rawfallback i { font-size: 18px; }
-/* 缩放 / 平移层：以画面中心为锚点，四角信息与工具栏不受影响 */
 .rwb-stage { position: relative; transform-origin: center center; will-change: transform; max-width: 100%; }
-.rwb-pixel { max-width: 100%; max-height: 460px; object-fit: contain; display: block;
-  /* 双重保险：禁用原生图片拖拽与选中（见 <img> 上的 draggable/dragstart） */
-  -webkit-user-drag: none; user-select: none; }
+.rwb-pixel { max-width: 100%; max-height: 460px; object-fit: contain; display: block; -webkit-user-drag: none; user-select: none; }
 
-/* 四角叠加信息（真实阅片的固定位置） */
+/* 四角叠加信息 */
 .rwb-ov {
   position: absolute; font-size: 11px; line-height: 1.55; color: #d1d5db;
   text-shadow: 0 1px 2px rgba(0, 0, 0, .9); pointer-events: none; max-width: 42%;
@@ -801,48 +1127,74 @@ onBeforeUnmount(() => {
 .rwb-ov-bl { bottom: 8px; left: 10px; }
 .rwb-ov-br { bottom: 8px; right: 10px; text-align: right; }
 
-/* ══ 测量标注 ══ */
+/* 测量标注层 */
 .rwb-measure { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.rwb-measure line { stroke: #22d3ee; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.rwb-measure line, .rwb-measure polyline, .rwb-measure rect, .rwb-measure ellipse {
+  stroke: #22d3ee; stroke-width: 2; fill: none; vector-effect: non-scaling-stroke;
+}
+.rwb-measure ellipse, .rwb-measure rect { stroke-dasharray: 5 3; }
 .rwb-measure text { fill: #22d3ee; font-size: 16px; font-weight: 700; paint-order: stroke; stroke: #000; stroke-width: 3px; }
+.rwb-probe-dot { fill: #22d3ee; }
 
-/* 演示占位（无真实影像时） */
+/* 放大镜浮窗 */
+.rwb-magnify {
+  position: absolute; width: 180px; height: 180px; z-index: 6;
+  border: 2px solid #22d3ee; border-radius: 8px; overflow: hidden;
+  background: #000; box-shadow: 0 6px 24px rgba(0, 0, 0, .6); pointer-events: none;
+}
+.rwb-magnify canvas { width: 100%; height: 100%; }
+
+/* 右侧竖排工具盒 */
+.rwb-toolbox {
+  flex-shrink: 0; width: 54px; background: #10141a; border-left: 1px solid #232931;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0;
+}
+.rwb-tb {
+  width: 40px; height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; font-family: inherit; font-size: 10px; color: #c7ccd4; background: #1c2229;
+  border: 1px solid #2a313a; border-radius: 6px; cursor: pointer; line-height: 1; transition: all .12s;
+}
+.rwb-tb i { font-size: 15px; }
+.rwb-tb:hover:not(.disabled) { background: #232b34; color: #fff; }
+.rwb-tb.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.rwb-tb.disabled { opacity: .38; cursor: not-allowed; }
+.rwb-tb-label { font-size: 9px; }
+.rwb-tb-sep { width: 26px; height: 1px; background: #2a313a; margin: 5px 0; }
+
+/* 演示占位 */
 .rwb-demo { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 45%, #1b2733, #05070a 70%); }
-.rwb-demo-scan {
-  position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #38bdf8, transparent);
-  animation: rwb-scan 3.4s linear infinite;
-}
-.rwb-demo-mark {
-  position: absolute; top: 42%; left: 56%; width: 26px; height: 26px; border-radius: 50%;
-  border: 2px solid #38bdf8; box-shadow: 0 0 12px #38bdf8;
-}
+.rwb-demo-scan { position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #38bdf8, transparent); animation: rwb-scan 3.4s linear infinite; }
+.rwb-demo-mark { position: absolute; top: 42%; left: 56%; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #38bdf8; box-shadow: 0 0 12px #38bdf8; }
 @keyframes rwb-scan { 0% { top: 8%; } 100% { top: 92%; } }
-.rwb-demo-tag {
-  position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%);
-  font-size: 10.5px; color: #6b7280; background: rgba(0, 0, 0, .55); padding: 2px 8px; border-radius: 8px;
-}
+.rwb-demo-tag { position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%); font-size: 10.5px; color: #6b7280; background: rgba(0,0,0,.55); padding: 2px 8px; border-radius: 8px; }
 
-/* 层面滑动条 */
+/* 底部结果条 + 层面条 */
 .rwb-slice {
   display: flex; align-items: center; gap: 10px; padding: 7px 14px;
   background: #14181d; border-top: 1px solid #232931;
 }
+.rwb-mres-list { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .rwb-mres {
   display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #22d3ee;
   background: #0e2f36; border: 1px solid #155e6b; border-radius: 6px; padding: 2px 6px 2px 9px;
 }
+.rwb-mres.active { background: #155e6b; }
 .rwb-mres b { font-size: 13px; }
-.rwb-mres-x {
-  background: none; border: none; color: #67e8f9; cursor: pointer; padding: 0 2px; font-size: 11px;
-}
+.rwb-mres-x { background: none; border: none; color: #67e8f9; cursor: pointer; padding: 0 2px; font-size: 11px; }
 .rwb-mres-x:hover { color: #fff; }
+.rwb-mres-clear {
+  display: inline-flex; align-items: center; gap: 4px; font-family: inherit; font-size: 11px; color: #c7ccd4;
+  background: #1c2229; border: 1px solid #2a313a; border-radius: 6px; padding: 3px 8px; cursor: pointer;
+}
 .rwb-mres-mute { font-size: 11px; color: #4b5563; }
 .rwb-slice-no { font-size: 11px; color: #9ca3af; min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
 .rwb-slice-range { flex: 1; accent-color: var(--primary); cursor: pointer; }
 .rwb-slice-range:disabled { opacity: .4; cursor: default; }
 
-.rwb-note {
-  padding: 6px 14px; font-size: 11px; color: #9ca3af;
-  background: #14181d; border-top: 1px solid #232931; text-align: center;
-}
+.rwb-note { padding: 6px 14px; font-size: 11px; color: #9ca3af; background: #14181d; border-top: 1px solid #232931; text-align: center; }
+
+/* 全屏：序列栏 / 工具盒保留竖排，画面铺满 */
+.rwb-pacs.is-fullscreen .rwb-canvas { min-height: 0; }
+.rwb-pacs.is-fullscreen .rwb-pixel { max-height: calc(100vh - 120px); }
+.rwb-pacs.is-fullscreen .rwb-rail { max-height: none; height: calc(100vh - 120px); }
 </style>
